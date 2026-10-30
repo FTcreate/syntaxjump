@@ -1,0 +1,28 @@
+name: 💡 Idee vorschlagen
+description: Ein Thema, eine Programmiersprache, eine Funktion – oder eine Idee für eine Zusammenarbeit.
+title: "Idee: "
+labels: ["idee"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Wir freuen uns über jede Idee! Bitte schreib hier **keine persönlichen Daten** hinein, denn Issues sind öffentlich.
+  - type: dropdown
+    id: art
+    attributes:
+      label: Worum geht es?
+      options:
+        - Neues Thema oder neue Lektion
+        - Neue Programmiersprache
+        - Neue Funktion in der App
+        - Zusammenarbeit (z. B. Schule, Verein, Kurs)
+        - Etwas anderes
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Deine Idee
+      placeholder: Was wünschst du dir – und wobei würde es dir beim Lernen helfen?
+    validations:
+      required: true

@@ -1,0 +1,58 @@
+name: 💬 Feedback geben
+description: Erzähl uns, wie dir SyntaxJump gefällt – was gut ist und was besser werden kann.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du dir Zeit nimmst! Jede Rückmeldung hilft uns – auch ein kurzer Satz reicht.
+        Bitte schreib hier **keine persönlichen Daten** (wie Adresse oder Telefonnummer) hinein, denn Issues sind öffentlich.
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Um welchen Bereich geht es?
+      options:
+        - Allgemein / die ganze App
+        - "Web: HTML, CSS, JavaScript"
+        - Python
+        - SQL
+        - C++
+    validations:
+      required: true
+  - type: dropdown
+    id: erfahrung
+    attributes:
+      label: Wie viel Programmiererfahrung hattest du vorher?
+      options:
+        - Gar keine
+        - Ein bisschen ausprobiert
+        - Schon einige Projekte
+        - Viel Erfahrung
+    validations:
+      required: false
+  - type: textarea
+    id: gut
+    attributes:
+      label: Was hat dir gefallen?
+      placeholder: z. B. die Hilfestufen, eine bestimmte Lektion, das Code-Labor …
+    validations:
+      required: false
+  - type: textarea
+    id: besser
+    attributes:
+      label: Was war unklar, zu leicht, zu schwer oder hat dich gestört?
+      placeholder: Gern mit Lektion, z. B. „Python 7 – die Erklärung zu while war mir zu knapp".
+    validations:
+      required: false
+  - type: dropdown
+    id: weiterempfehlen
+    attributes:
+      label: Würdest du SyntaxJump weiterempfehlen?
+      options:
+        - Ja, auf jeden Fall
+        - Eher ja
+        - Weiß noch nicht
+        - Eher nein
+    validations:
+      required: false

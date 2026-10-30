@@ -1,0 +1,40 @@
+name: 🐞 Fehler melden
+description: Etwas funktioniert nicht, eine Prüfung ist falsch oder eine Erklärung stimmt nicht.
+title: "Fehler: "
+labels: ["fehler"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Je genauer du beschreibst, was passiert ist, desto schneller können wir es beheben.
+        Bitte schreib hier **keine persönlichen Daten** hinein, denn Issues sind öffentlich.
+  - type: input
+    id: wo
+    attributes:
+      label: Wo ist es passiert?
+      description: Lektion, Aufgabe oder Seite der App.
+      placeholder: z. B. „SQL 9, Aufgabe Genres im Vergleich" oder „Code-Labor C++"
+    validations:
+      required: true
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert – und was hast du stattdessen erwartet?
+      placeholder: z. B. „Meine Lösung gibt das Richtige aus, aber die Prüfung zeigt trotzdem ein rotes Kreuz."
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Dein Code (falls es um eine Aufgabe geht)
+      description: Einfach hineinkopieren – er wird automatisch als Code dargestellt.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: browser
+    attributes:
+      label: Browser und Gerät
+      placeholder: z. B. Chrome auf Windows-Laptop, Safari auf iPad
+    validations:
+      required: false
