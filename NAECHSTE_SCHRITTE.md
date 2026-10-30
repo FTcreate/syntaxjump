@@ -1,0 +1,60 @@
+# Nächste Schritte (Stand 30.10.2026, abends)
+
+## Erledigt
+
+- **Python-Bereich ist fertig eingebunden und getestet**
+  - **Laufzeit:** Pyodide 0.27.7 (`js/python.js`) läuft in einem Web Worker innerhalb der Sandbox, mit Zeitlimit und Neustart.
+  - **Python-Labor:**
+    - `#/labor/python` als freies Labor mit Beispielen.
+    - In jeder Aufgabe: Ausgabe-Terminal und Feld für `input()`.
+    - Fehler werden mit Zeile und deutscher Erklärung angezeigt.
+  - **Editor:** Python-Syntaxfarben; Einrückung mit 4 Leerzeichen, nach einem `:` automatisch.
+  - **Zwei Lernbereiche:**
+    - Umschalter auf Dashboard und Lernpfad.
+    - Die Tageslektion folgt dem gewählten Bereich.
+    - Python-Lektionen heißen „Python 1, 2 …".
+  - **Python-Lernpfad:** 30 Einheiten in 4 Phasen (`data/python-lernpfad.js`), Projekte und Boss-Aufgaben geplant.
+  - **Lektionen:** Python 1–5 vollständig (`data/python-lektionen-01-05.js`), die Aufgaben werden durch echtes Ausführen geprüft.
+  - **Lektionen:** Python 6–10 vollständig (`data/python-lektionen-06-10.js`): logische Operatoren, `while`, `for`/`range()`, Listen, Listen verändern.
+  - **Lektionen:** Python 11–15 vollständig (`data/python-lektionen-11-15.js`): Tupel und Entpacken, Dictionaries, Mengen, Texte bearbeiten, List Comprehensions. Damit ist Phase 2 „Datenstrukturen" komplett.
+- **SQL-Bereich ist eingebunden und getestet**
+  - **Laufzeit:** sql.js 1.10.3 (SQLite als WebAssembly, `js/sql.js`) im Web Worker in der Sandbox, 5 s Zeitlimit. Jeder Lauf startet mit einer frischen Kopie der Beispieldatenbank.
+  - **Beispieldatenbank „Spieleshop"** (`data/sql-datenbanken.js`): Tabellen `spiele` (12), `kunden` (8), `bestellungen` (15) mit Fremdschlüsseln – reicht bis zu den JOIN-Lektionen. Noah hat nichts bestellt, „Mini Golf Mania" wurde nie bestellt (für LEFT JOIN).
+  - **SQL-Labor:** `#/labor/sql` mit Beispielen; Ergebnistabelle je Abfrage, „x Zeilen geändert" bei INSERT/UPDATE/DELETE, „Datenbank ansehen", Fehler mit Zeile und deutscher Erklärung. Erfolg „Erste Datenbankabfrage".
+  - **Prüfungen:** `sqlSrc`, `sqlErgebnis` (vergleicht Spalten und Zeilen, Reihenfolge optional egal), `sqlTest` (Prüfabfrage nach dem Code, z. B. nach INSERT).
+  - **Lernpfad:** 24 Einheiten in 4 Phasen plus geplante Projekte (`data/sql-lernpfad.js`). **SQL 1–5 vollständig** (`data/sql-lektionen-01-05.js`). Erwartete Ergebnisse wurden mit echtem SQLite nachgerechnet.
+  - **Tests:** 88 Node-Tests und 184 Browser-Tests (inklusive aller SQL-Lösungen, Beispiele und Quiz-Antworten).
+- **C++-Bereich ist eingebunden und getestet**
+  - **Laufzeit:** `@yowasp/clang` 21.1.4-3 (Clang/LLD als WebAssembly) im Web Worker in der Sandbox; das fertige Programm läuft mit einem eigenen Mini-WASI (nur Ein- und Ausgabe) in `js/cpp.js`. Erster Start lädt etwa 22 MB, danach dauert das Übersetzen 1–2 s. Übersetzte Programme werden zwischengespeichert, damit Prüfungen mit mehreren Eingaben nur einmal kompilieren.
+  - **Einschränkung:** Die mitgelieferte Standardbibliothek hat keine Exceptions – übersetzt wird mit `-fno-exceptions`. Fehlerbehandlung im Lernpfad deshalb über Rückgabewerte und `std::optional` (C++ 22).
+  - **Labor:** `#/labor/cpp` wie Python mit Terminal und Eingabefeld für `std::cin`; Compilerfehler und -warnungen mit Zeile und deutscher Erklärung; Erfolg „Hallo, C++".
+  - **Lernpfad:** 30 Einheiten in 4 Phasen plus geplante Projekte (`data/cpp-lernpfad.js`); **C++ 1–5 vollständig** (`data/cpp-lektionen-01-05.js`).
+  - **Außerdem:** Codeblöcke mit ``` in Lektionstexten werden jetzt dargestellt.
+  - **Tests:** 96 Node-Tests und 207 Browser-Tests.
+- **SQL 6–10 und C++ 6–10 vollständig** (`data/sql-lektionen-06-10.js`, `data/cpp-lektionen-06-10.js`)
+  - SQL: ORDER BY/LIMIT, DISTINCT/CASE, Aggregatfunktionen, GROUP BY, HAVING – Phase 1 komplett, Phase 2 bis auf SQL 11–12. Erwartete Ergebnisse mit SQLite nachgerechnet.
+  - C++: `&&`/`||`/`switch`, `while`, `for`, eigene Funktionen, Parameter und Referenzen – Phase 1 komplett.
+  - Selbsttest: Funktionsdefinitionen in Quiz-Antworten werden vor `main` übersetzt; Fehlerbeispiele ohne Compilermeldung tragen `still: true`.
+  - **Tests:** 106 Node-Tests und 237 Browser-Tests. Der C++-Teil des Selbsttests dauert jetzt einige Minuten, weil Endlosschleifen-Beispiele bis zum Zeitlimit laufen.
+- **SQL 11–15 und C++ 11–15 vollständig** (`data/sql-lektionen-11-15.js`, `data/cpp-lektionen-11-15.js`)
+  - SQL: Text- und Datumsfunktionen, Boss-Aufgabe Shop-Bericht (drei Abfragen, geprüft mit `sqlErgebnis` und `nr`), Schlüssel, JOIN, LEFT JOIN – Phase 2 komplett.
+  - C++: Arrays, `std::vector`, `std::string`, Algorithmen, `std::map`.
+  - **Tests:** 116 Node-Tests und 267 Browser-Tests (der C++-Teil dauert etwa 15 Minuten).
+
+## Offen (Vorschlag für die Reihenfolge)
+
+1. **C++ 16–20:** Gültigkeitsbereiche/`const`/`auto`, Speicher, Zeiger, Zeiger und Arrays, dynamischer Speicher.
+2. **SQL 16–20:** mehrere JOINs, Unterabfragen, INSERT, UPDATE/DELETE, CREATE TABLE.
+3. **Python 16–20 (Phase 3 „Funktionen und Fehler"):** gleiches Format wie `python-lektionen-11-15.js`.
+4. **Python-Projekt „Zahlenraten"** mit prüfbaren Meilensteinen. Dazu muss `js/views/projekte.js` Python-Prüfungen asynchron ausführen, analog zu `CA.lessonTools.pruefen`.
+5. **Web 21–25:** Transitions, Keyframe-Animationen, Responsive Design, Media Queries, DevTools.
+6. **Fehlerwerkstatt um Python-Fehler erweitern:** fehlender Doppelpunkt, falsche Einrückung, `=` statt `==`, Text + Zahl.
+7. **Lernkarten:** Begriffe aus allen Lektionen als Karteikarten mit Wiederholung.
+8. **Optional:** Pyodide lokal mitliefern, damit Python auch offline läuft. Dafür braucht es einen lokalen Server, weil WebAssembly nicht per `file://` geladen werden kann.
+
+## Hinweise
+
+- **Zum Testen:** lokalen Server mit `npm start` starten (http://localhost:5173), Selbsttest unter `/tests/selbsttest.html`.
+- **Neue Lektionen:** Dateien in `index.html`, `tests/laden.js` und `tests/selbsttest.html` eintragen.
+- **C++ testen:** Der Selbsttest übersetzt alle C++-Lösungen mit dem echten Compiler; beim ersten Lauf werden etwa 22 MB geladen.
+- **Ladezeit von Python:** Bei langsamer Verbindung kann der erste Start bis zu einer Minute dauern (am 29.10. gemessen: 40–80 s statt sonst 2 s). Das Labor weist darauf hin.

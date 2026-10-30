@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SyntaxJump</title><!-- wird beim Start aus js/marke.js gesetzt -->
+  <link rel="icon" href="bilder/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#/dashboard">
+        <span class="brand-mark" id="brandMark"></span>
+        <span class="brand-text">
+          <span class="brand-name" id="brandName">SyntaxJump</span>
+          <span class="brand-claim" id="brandClaim"></span>
+        </span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Hauptnavigation"></nav>
+      <div class="side-level" id="sideLevel"></div>
+    </aside>
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="btn btn-ghost menu-btn" id="menuBtn" aria-label="Menü öffnen" aria-expanded="false">☰</button>
+        <div class="crumb" id="crumb"></div>
+        <div class="top-xp" id="topXp"></div>
+      </header>
+      <div class="banner-area" id="bannerArea"></div>
+      <main class="main" id="main" tabindex="-1"></main>
+    </div>
+  </div>
+  <div class="toast-area" id="toastArea" aria-live="polite"></div>
+
+  <!-- Name der App (zum Umbenennen nur diese Datei ändern) -->
+  <script src="js/marke.js"></script>
+  <!-- Grundlagen -->
+  <script src="js/util.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/content.js"></script>
+  <!-- Lerninhalte (getrennt von der Oberfläche) -->
+  <script src="data/phasen.js"></script>
+  <script src="data/lektionen-01-05.js"></script>
+  <script src="data/lektionen-06-10.js"></script>
+  <script src="data/lektionen-11-15.js"></script>
+  <script src="data/lernpfad-16-90.js"></script>
+  <script src="data/lektionen-16-20.js"></script>
+  <script src="data/python-lernpfad.js"></script>
+  <script src="data/python-lektionen-01-05.js"></script>
+  <script src="data/python-lektionen-06-10.js"></script>
+  <script src="data/python-lektionen-11-15.js"></script>
+  <script src="data/sql-datenbanken.js"></script>
+  <script src="data/sql-lernpfad.js"></script>
+  <script src="data/sql-lektionen-01-05.js"></script>
+  <script src="data/sql-lektionen-06-10.js"></script>
+  <script src="data/sql-lektionen-11-15.js"></script>
+  <script src="data/cpp-lernpfad.js"></script>
+  <script src="data/cpp-lektionen-01-05.js"></script>
+  <script src="data/cpp-lektionen-06-10.js"></script>
+  <script src="data/cpp-lektionen-11-15.js"></script>
+  <script src="data/fehlerwerkstatt.js"></script>
+  <script src="data/projekte.js"></script>
+  <!-- Werkzeuge -->
+  <script src="js/highlight.js"></script>
+  <script src="js/linter.js"></script>
+  <script src="js/checks.js"></script>
+  <script src="js/sandbox.js"></script>
+  <script src="js/python.js"></script>
+  <script src="js/sql.js"></script>
+  <script src="js/cpp.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/lab.js"></script>
+  <script src="js/components.js"></script>
+  <!-- Ansichten -->
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/lernpfad.js"></script>
+  <script src="js/views/lektion.js"></script>
+  <script src="js/views/labor.js"></script>
+  <script src="js/views/projekte.js"></script>
+  <script src="js/views/werkstatt.js"></script>
+  <script src="js/views/wissen.js"></script>
+  <script src="js/views/erfolge.js"></script>
+  <script src="js/views/fortschritt.js"></script>
+  <script src="js/views/einstellungen.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

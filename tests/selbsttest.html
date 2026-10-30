@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selbsttest der Lern-App</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 24px; background: #15171c; color: #e3e6eb; font: 14px/1.5 system-ui, sans-serif; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.05rem; margin-top: 24px; }
+    .ok { color: #4ade80; }
+    .fail { color: #f87171; }
+    li { margin: 2px 0; }
+    #summary { font-size: 1.1rem; font-weight: 600; padding: 10px 14px; border-radius: 8px; background: #1f232a; display: inline-block; }
+    #frames iframe { width: 1px; height: 1px; border: 0; position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+  <h1>Selbsttest der Lern-App (Browser)</h1>
+  <p>Prüft Dinge, die nur in einem echten Browser getestet werden können: automatische Aufgabenprüfungen, Linter mit CSS.supports und die Isolation der Sandbox. Die Logik-Tests laufen mit <code>npm test</code>.</p>
+  <div id="summary">läuft …</div>
+  <div id="out"></div>
+  <div id="frames"></div>
+
+  <script src="../js/marke.js"></script>
+  <script src="../js/util.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="../js/game.js"></script>
+  <script src="../js/content.js"></script>
+  <script src="../data/phasen.js"></script>
+  <script src="../data/lektionen-01-05.js"></script>
+  <script src="../data/lektionen-06-10.js"></script>
+  <script src="../data/lektionen-11-15.js"></script>
+  <script src="../data/lernpfad-16-90.js"></script>
+  <script src="../data/lektionen-16-20.js"></script>
+  <script src="../data/python-lernpfad.js"></script>
+  <script src="../data/python-lektionen-01-05.js"></script>
+  <script src="../data/python-lektionen-06-10.js"></script>
+  <script src="../data/python-lektionen-11-15.js"></script>
+  <script src="../data/sql-datenbanken.js"></script>
+  <script src="../data/sql-lernpfad.js"></script>
+  <script src="../data/sql-lektionen-01-05.js"></script>
+  <script src="../data/sql-lektionen-06-10.js"></script>
+  <script src="../data/sql-lektionen-11-15.js"></script>
+  <script src="../data/cpp-lernpfad.js"></script>
+  <script src="../data/cpp-lektionen-01-05.js"></script>
+  <script src="../data/cpp-lektionen-06-10.js"></script>
+  <script src="../data/cpp-lektionen-11-15.js"></script>
+  <script src="../data/fehlerwerkstatt.js"></script>
+  <script src="../data/projekte.js"></script>
+  <script src="../js/highlight.js"></script>
+  <script src="../js/linter.js"></script>
+  <script src="../js/checks.js"></script>
+  <script src="../js/sandbox.js"></script>
+  <script src="../js/python.js"></script>
+  <script src="../js/sql.js"></script>
+  <script src="../js/cpp.js"></script>
+  <script src="referenzloesungen.js"></script>
+  <script>
+    (async function () {
+      const out = document.getElementById('out');
+      const results = [];
+      let section;
+      const head = (t) => { const h = document.createElement('h2'); h.textContent = t; out.appendChild(h); section = document.createElement('ul'); out.appendChild(section); };
+      const report = (name, ok, detail) => {
+        results.push({ name, ok });
+        const li = document.createElement('li');
+        li.className = ok ? 'ok' : 'fail';
+        li.textContent = (ok ? '✓ ' : '✗ ') + name + (detail ? ' – ' + detail : '');
+        section.appendChild(li);
+      };
+
+      // 1. Jede Musterlösung besteht ihre eigenen Prüfungen, jeder Startcode noch nicht
+      head('Lektionen: Musterlösung besteht, Startcode noch nicht');
+      for (const l of CA.inhalt.alle.filter((x) => x.voll && x.track === 'web')) {
+        const a = l.aufgabe;
+        const loes = { html: a.loesung.html != null ? a.loesung.html : a.start.html, css: a.loesung.css != null ? a.loesung.css : (a.start.css || ''), js: '' };
+        const r = CA.checks.run(a.checks, loes);
+        const failed = r.filter((x) => !x.ok).map((x) => x.label);
+        report('Lektion ' + l.nr + ': Lösung besteht alle ' + r.length + ' Prüfungen', failed.length === 0, failed.join(' | '));
+        const s = CA.checks.run(a.checks, { html: a.start.html, css: a.start.css || '', js: '' });
+        report('Lektion ' + l.nr + ': Startcode ist noch nicht gelöst', s.some((x) => !x.ok));
+        const lintLoes = CA.linter.lintHTML(loes.html).filter((x) => x.typ === 'error');
+        report('Lektion ' + l.nr + ': Musterlösung ohne HTML-Fehler', lintLoes.length === 0, lintLoes.map((x) => x.zeile + ': ' + x.text).join(' | '));
+        if (loes.css) {
+          const lc = CA.linter.lintCSS(loes.css, { supports: (p) => CSS.supports(p, 'inherit'), supportsValue: (p, v) => CSS.supports(p, v) });
+          report('Lektion ' + l.nr + ': Musterlösung ohne CSS-Fehler/Warnungen', lc.length === 0, lc.map((x) => x.zeile + ': ' + x.text).join(' | '));
+        }
+      }
+
+      // 2. Projekte: Referenzlösung erreicht alle Meilensteine, Startcode nicht
+      head('Projekte: alle Meilensteine erreichbar');
+      for (const p of CA.inhalt.projekte.filter((x) => !x.geplant)) {
+        const ref = window.REFERENZ[p.id];
+        if (!ref) { report(p.titel + ': Referenzlösung vorhanden', false); continue; }
+        p.meilensteine.forEach((m) => {
+          const r = CA.checks.run(m.checks, Object.assign({ js: '' }, ref));
+          const failed = r.filter((x) => !x.ok).map((x) => x.label);
+          report(p.titel + ' / ' + m.titel, failed.length === 0, failed.join(' | '));
+        });
+        const s = p.meilensteine.map((m) => CA.checks.run(m.checks, Object.assign({ js: '' }, p.start)).every((x) => x.ok));
+        report(p.titel + ': Startcode erfüllt nicht schon alle Meilensteine', s.some((x) => !x));
+      }
+      const sonne = CA.inhalt.projekt('sonnensystem');
+      const fehlerImStart = sonne.meilensteine.slice(0, 4).filter((m) => !CA.checks.run(m.checks, sonne.start).every((x) => x.ok)).length;
+      report('Sonnensystem: die vier eingebauten Fehler werden erkannt', fehlerImStart === 4, fehlerImStart + ' von 4');
+
+      // 3. Linter im Browser mit CSS.supports
+      head('Linter mit Browser-Unterstützung');
+      const lc = CA.linter.lintCSS('.a {\n  colr: red;\n  color: rde;\n  width: 10px;\n}', { supports: (p) => CSS.supports(p, 'inherit'), supportsValue: (p, v) => CSS.supports(p, v) });
+      report('Unbekannte Eigenschaft wird gemeldet', lc.some((x) => /colr/.test(x.text)));
+      report('Ungültiger Wert wird gemeldet', lc.some((x) => /rde/.test(x.text)));
+      report('Gültige Zeile bleibt ohne Meldung', !lc.some((x) => x.zeile === 4));
+
+      // 4. Prüfungen führen keinen Code aus
+      head('Sicherheit der Prüfungen');
+      window.__ausgefuehrt = false;
+      CA.checks.run([{ typ: 'element', sel: 'img', label: 'x' }], { html: '<img src="x" onerror="window.parent.__ausgefuehrt=true;window.__ausgefuehrt=true"><script>window.__ausgefuehrt=true<\/script>', css: '' });
+      await new Promise((r) => setTimeout(r, 300));
+      report('DOMParser-Prüfung führt weder Skripte noch onerror aus', window.__ausgefuehrt === false);
+
+      // 5. Sandbox-Isolation
+      head('Isolation der Vorschau (Sandbox)');
+      localStorage.setItem('ca-selbsttest-geheim', 'nur-fuer-die-akademie');
+      const msgs = [];
+      const host = document.getElementById('frames');
+      const prev = CA.sandbox.createPreview(host, (type, args) => msgs.push(type + ':' + args.join(' ')));
+      prev.render({
+        html: '<p>Test</p><a id="l" href="https://example.com">Link</a><form id="f"><input name="x" value="1"></form>',
+        css: 'p { color: red; }',
+        js: [
+          'try { localStorage.getItem("ca-selbsttest-geheim"); console.log("LS_LESBAR"); } catch (e) { console.log("LS_BLOCKIERT"); }',
+          'try { parent.document.title; console.log("PARENT_LESBAR"); } catch (e) { console.log("PARENT_BLOCKIERT"); }',
+          'fetch("https://example.com").then(() => console.log("FETCH_ERLAUBT")).catch(() => console.log("FETCH_BLOCKIERT"));',
+          'try { top.location.href = "https://example.com"; console.log("NAV_ERLAUBT"); } catch (e) { console.log("NAV_BLOCKIERT"); }',
+          'const w = window.open("https://example.com"); console.log(w ? "POPUP_ERLAUBT" : "POPUP_BLOCKIERT");',
+          'document.getElementById("l").click();',
+          'document.getElementById("f").requestSubmit();',
+          'console.log("SCRIPT_LAEUFT");',
+          'nichtDefiniert();',
+        ].join('\n'),
+      });
+      await new Promise((r) => setTimeout(r, 1500));
+      const has = (s) => msgs.some((m) => m.includes(s));
+      report('JavaScript läuft in der Vorschau', has('SCRIPT_LAEUFT'), msgs.length + ' Nachrichten');
+      report('Kein Zugriff auf den localStorage der App', has('LS_BLOCKIERT') && !has('LS_LESBAR'));
+      report('Kein Zugriff auf die Seite der App (parent)', has('PARENT_BLOCKIERT') && !has('PARENT_LESBAR'));
+      report('Netzwerkanfragen per fetch sind blockiert', has('FETCH_BLOCKIERT') && !has('FETCH_ERLAUBT'));
+      report('Keine Navigation des Hauptfensters', !has('NAV_ERLAUBT') && location.href.includes('selbsttest'));
+      report('Keine Pop-ups', has('POPUP_BLOCKIERT') && !has('POPUP_ERLAUBT'));
+      report('Links werden abgefangen und gemeldet', has('Link angeklickt: https://example.com'));
+      report('Formular wird simuliert und Daten gemeldet', has('Formular abgeschickt') && has('x=1'));
+      report('Laufzeitfehler werden mit JavaScript-Zeile gemeldet', msgs.some((m) => /^error:.*nichtDefiniert.*JavaScript, Zeile 9/.test(m)), msgs.filter((m) => m.startsWith('error')).join(' | '));
+      prev.destroy();
+      localStorage.removeItem('ca-selbsttest-geheim');
+
+      // 6. Nachrichten von fremden Fenstern werden ignoriert
+      const fremd = [];
+      const prev2 = CA.sandbox.createPreview(host, (t, a) => fremd.push(a.join(' ')));
+      window.postMessage({ __ca: 1, type: 'log', args: ['FREMD'] }, '*');
+      await new Promise((r) => setTimeout(r, 200));
+      report('Nachrichten, die nicht aus der Vorschau stammen, werden ignoriert', fremd.length === 0);
+      prev2.destroy();
+
+      // 7. Python (Pyodide): Musterlösungen, Laufzeitverhalten und Abschottung – braucht Internet für das erste Laden
+      head('Python: Musterlösung besteht, Startcode noch nicht');
+      const probe = await CA.python.run('print(6 * 7)');
+      report('Python lädt und rechnet', probe.ok && probe.ausgabe.trim() === '42', probe.fehler ? probe.fehler.typ + ': ' + probe.fehler.meldung : probe.ausgabe);
+      if (probe.ok) {
+        for (const l of CA.inhalt.lektionenVon('python').filter((x) => x.voll)) {
+          const a = l.aufgabe;
+          const r = await CA.python.pruefen(a.checks, a.loesung.py);
+          const failedPy = r.filter((x) => !x.ok).map((x) => x.label + (x.tipp ? ' (' + x.tipp + ')' : ''));
+          report(CA.inhalt.name(l) + ': Lösung besteht alle ' + r.length + ' Prüfungen', failedPy.length === 0, failedPy.join(' | '));
+          const s = await CA.python.pruefen(a.checks, a.start.py);
+          report(CA.inhalt.name(l) + ': Startcode ist noch nicht gelöst', s.some((x) => !x.ok));
+          for (const q of l.quiz.filter((x) => x.typ === 'code')) {
+            const lauf = await CA.python.run('zahl = 3\npreis = 2.5\n' + q.muster, { stdin: '4' });
+            report(CA.inhalt.name(l) + ': Musterantwort im Quiz ist gültiges Python', !lauf.fehler || lauf.fehler.typ !== 'SyntaxError', lauf.fehler ? lauf.fehler.typ : '');
+          }
+        }
+
+        head('Python: Laufzeit und Abschottung');
+        const ein = await CA.python.run('n = input("Name? ")\nprint("Hallo", n)', { stdin: 'Ada' });
+        report('input() liest aus dem Eingabefeld, Anzeige wie im Terminal', ein.anzeige === 'Name? Ada\nHallo Ada\n', JSON.stringify(ein.anzeige));
+        const fe = await CA.python.run('x = 1\nprint(y)');
+        report('Fehler mit Typ, Zeile und deutscher Erklärung', fe.fehler && fe.fehler.typ === 'NameError' && fe.fehler.zeile === 2 && /unbekannt/.test(fe.fehler.erklaerung));
+        const endlos = await CA.python.run('while True:\n    pass', { zeitlimit: 2000 });
+        report('Endlosschleife wird nach dem Zeitlimit abgebrochen', endlos.fehler && endlos.fehler.typ === 'Zeitlimit');
+        const danach = await CA.python.run('print("weiter")');
+        report('Nach dem Abbruch läuft Python wieder', danach.ok && danach.ausgabe.trim() === 'weiter');
+        localStorage.setItem('ca-selbsttest-geheim', 'x');
+        const ls = await CA.python.run('import js\nprint(js.localStorage.getItem("ca-selbsttest-geheim"))');
+        report('Python hat keinen Zugriff auf den localStorage der App', !!ls.fehler && !/x/.test(ls.ausgabe), ls.fehler ? ls.fehler.typ : ls.ausgabe);
+        localStorage.removeItem('ca-selbsttest-geheim');
+        const pd = await CA.python.run('import js\nprint(js.parent.document.title)');
+        report('Python hat keinen Zugriff auf die Seite der App', !!pd.fehler, pd.fehler ? pd.fehler.typ : pd.ausgabe);
+        const net = await CA.python.run('import pyodide.http\nr = pyodide.http.open_url("https://example.com")\nprint(r.read()[:20])');
+        report('Python kann keine fremden Server abrufen', !!net.fehler, net.fehler ? net.fehler.typ : net.ausgabe);
+        await CA.python.run('geheim = 1');
+        const iso2 = await CA.python.run('print(geheim)');
+        report('Jeder Programmlauf startet ohne Variablen des vorherigen', !!iso2.fehler && iso2.fehler.typ === 'NameError');
+      }
+
+      // 8. SQL (sql.js): Musterlösungen, Beispiele, Fehlermeldungen und Abschottung – braucht Internet für das erste Laden
+      head('SQL: Musterlösung besteht, Startcode noch nicht');
+      const sProbe = await CA.sql.run('SELECT 6 * 7 AS antwort;');
+      const sOk = sProbe.ok && sProbe.saetze[0] && sProbe.saetze[0].zeilen[0][0] === 42;
+      report('SQL lädt und rechnet', sOk, sProbe.fehler ? sProbe.fehler.typ + ': ' + sProbe.fehler.meldung : '');
+      if (sOk) {
+        for (const l of CA.inhalt.lektionenVon('sql').filter((x) => x.voll)) {
+          const a = l.aufgabe;
+          const r = await CA.sql.pruefen(a.checks, a.loesung.sql, { datenbank: l.datenbank });
+          const failedSql = r.filter((x) => !x.ok).map((x) => x.label + (x.tipp ? ' (' + x.tipp + ')' : ''));
+          report(CA.inhalt.name(l) + ': Lösung besteht alle ' + r.length + ' Prüfungen', failedSql.length === 0, failedSql.join(' | '));
+          const s = await CA.sql.pruefen(a.checks, a.start.sql, { datenbank: l.datenbank });
+          report(CA.inhalt.name(l) + ': Startcode ist noch nicht gelöst', s.some((x) => !x.ok));
+          const beispielFehler = [];
+          for (const b of l.beispiele) {
+            const lauf = await CA.sql.run(b.code, { datenbank: l.datenbank });
+            if (lauf.fehler) beispielFehler.push(b.titel + ': ' + lauf.fehler.meldung);
+          }
+          for (const q of l.quiz.filter((x) => x.typ === 'code')) {
+            const lauf = await CA.sql.run(q.muster, { datenbank: l.datenbank });
+            if (lauf.fehler || !lauf.saetze.length) beispielFehler.push('Quiz: ' + (lauf.fehler ? lauf.fehler.meldung : 'kein Ergebnis'));
+          }
+          report(CA.inhalt.name(l) + ': Beispiele und Quiz-Musterantworten laufen fehlerfrei', beispielFehler.length === 0, beispielFehler.join(' | '));
+        }
+
+        head('SQL: Prüfungen, Fehlermeldungen und Abschottung');
+        const [vok] = await CA.sql.pruefen([{ typ: 'sqlTest', label: 't', abfrage: "SELECT name FROM kunden WHERE name = 'Test';", zeilen: [['Test']] }], "INSERT INTO kunden (name) VALUES ('Test');", { datenbank: 'spieleshop' });
+        report('sqlTest prüft den Zustand nach Änderungen (INSERT)', vok.ok, vok.tipp);
+        const [vfalsch] = await CA.sql.pruefen([{ typ: 'sqlErgebnis', label: 't', zeilen: [['Sternenfahrer']] }], 'SELECT titel FROM spiele WHERE id = 2;', { datenbank: 'spieleshop' });
+        report('Falsches Ergebnis wird mit erwarteter und erhaltener Zeile erklärt', !vfalsch.ok && /erwartet .*Sternenfahrer.*erhalten .*Pixel-Bauer/.test(vfalsch.tipp), vfalsch.tipp);
+        const sfe = await CA.sql.run('SELECT titel\nFROM spiele;\nSELECT * FROM nix;', { datenbank: 'spieleshop' });
+        report('Fehler mit Typ, Zeile und deutscher Erklärung', sfe.fehler && sfe.fehler.typ === 'Tabelle unbekannt' && sfe.fehler.zeile === 3 && /gibt es nicht/.test(sfe.fehler.erklaerung) && sfe.saetze.length === 1, JSON.stringify(sfe.fehler));
+        const quote = await CA.sql.run("SELECT titel FROM spiele WHERE genre = Sport;", { datenbank: 'spieleshop' });
+        report('Text ohne Anführungszeichen ergibt „Spalte unbekannt" mit Hinweis', quote.fehler && quote.fehler.typ === 'Spalte unbekannt' && /Anführungszeichen/.test(quote.fehler.erklaerung));
+        await CA.sql.run('DELETE FROM spiele;', { datenbank: 'spieleshop' });
+        const frisch = await CA.sql.run('SELECT COUNT(*) FROM spiele;', { datenbank: 'spieleshop' });
+        report('Jeder Lauf startet mit einer frischen Datenbank', frisch.ok && frisch.saetze[0].zeilen[0][0] === 12);
+        const sEndlos = await CA.sql.run('WITH RECURSIVE z(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM z) SELECT COUNT(*) FROM z;', { zeitlimit: 1500 });
+        report('Endlose Rekursion wird nach dem Zeitlimit abgebrochen', sEndlos.fehler && sEndlos.fehler.typ === 'Zeitlimit');
+        const sDanach = await CA.sql.run('SELECT 1;');
+        report('Nach dem Abbruch läuft SQL wieder', sDanach.ok);
+        const tab = await CA.sql.run('', { datenbank: 'spieleshop', tabellen: true });
+        report('„Datenbank ansehen" liefert alle drei Tabellen', tab.ok && (tab.tabellen || []).map((t) => t.name).join(',') === 'bestellungen,kunden,spiele');
+        const fk = await CA.sql.run('INSERT INTO bestellungen (kunde_id, spiel_id, datum) VALUES (99, 1, \'2024-01-01\');', { datenbank: 'spieleshop' });
+        report('Fremdschlüssel werden geprüft', fk.fehler && fk.fehler.typ === 'Fremdschlüssel verletzt');
+      }
+
+      // 9. C++ (Clang als WebAssembly): Musterlösungen, Beispiele, Fehlermeldungen und Abschottung – lädt beim ersten Mal ca. 22 MB
+      head('C++: Musterlösung besteht, Startcode noch nicht');
+      const cProbe = await CA.cpp.run('#include <iostream>\nint main() { std::cout << 6 * 7 << std::endl; return 0; }');
+      const cOk = cProbe.ok && cProbe.ausgabe.trim() === '42';
+      report('C++ lädt, übersetzt und rechnet', cOk, cProbe.fehler ? cProbe.fehler.typ + ': ' + cProbe.fehler.meldung : cProbe.ausgabe);
+      if (cOk) {
+        const KOPF = '#include <algorithm>\n#include <cctype>\n#include <functional>\n#include <iostream>\n#include <map>\n#include <string>\n#include <vector>\n';
+        const VORSPANN = KOPF + 'int main() {\n    int summe = 10; int anzahl = 4; int alter = 0; int temperatur = 5;\n    std::vector<int> zahlen = {3, 1, 2}; std::string text = "Hallo";\n';
+        for (const l of CA.inhalt.lektionenVon('cpp').filter((x) => x.voll)) {
+          const a = l.aufgabe;
+          const r = await CA.cpp.pruefen(a.checks, a.loesung.cpp);
+          const failedCpp = r.filter((x) => !x.ok).map((x) => x.label + (x.tipp ? ' (' + x.tipp + ')' : ''));
+          report(CA.inhalt.name(l) + ': Lösung besteht alle ' + r.length + ' Prüfungen', failedCpp.length === 0, failedCpp.join(' | '));
+          const s = await CA.cpp.pruefen(a.checks, a.start.cpp);
+          report(CA.inhalt.name(l) + ': Startcode ist noch nicht gelöst', s.some((x) => !x.ok));
+          const probleme = [];
+          for (const b of l.beispiele) {
+            const lauf = await CA.cpp.run(b.code, { stdin: '1234' });
+            if (lauf.fehler && lauf.phase === 'kompilieren') probleme.push(b.titel + ': ' + lauf.fehler.meldung);
+            for (const f of b.fehler || []) {
+              const kaputt = await CA.cpp.run(f.code, { stdin: '1' });
+              if (/int\s+main/.test(f.code) && !f.still && !kaputt.fehler && !(kaputt.warnungen || []).length) probleme.push('Fehlerbeispiel „' + f.titel + '" zeigt weder Fehler noch Warnung');
+            }
+          }
+          for (const q of l.quiz.filter((x) => x.typ === 'code')) {
+            // Ganze Programme direkt, Funktionsdefinitionen vor main, einzelne Anweisungen in main
+            const istFunktion = /^\s*(void|int|double|bool|char|std::\w+)\s+\w+\s*\([^)]*\)\s*\{/.test(q.muster);
+            const quelle = /int\s+main/.test(q.muster) ? q.muster
+              : istFunktion ? KOPF + q.muster + '\nint main() { return 0; }'
+              : VORSPANN + q.muster + '\n    return 0;\n}';
+            const lauf = await CA.cpp.run(quelle);
+            if (lauf.fehler) probleme.push('Quiz: ' + lauf.fehler.typ + ': ' + lauf.fehler.meldung);
+          }
+          report(CA.inhalt.name(l) + ': Beispiele übersetzen, Fehlerbeispiele zeigen Fehler, Quiz-Antworten übersetzen', probleme.length === 0, probleme.join(' | '));
+        }
+
+        head('C++: Laufzeit und Abschottung');
+        const cEin = await CA.cpp.run('#include <iostream>\n#include <string>\nint main() { std::string n; std::cout << "Name? "; std::cin >> n; std::cout << "Hallo " << n << std::endl; return 0; }', { stdin: 'Ada' });
+        report('cin liest aus dem Eingabefeld, Anzeige wie im Terminal', cEin.anzeige === 'Name? Ada\nHallo Ada\n' && /^Hallo Ada$/m.test(cEin.ausgabe), JSON.stringify(cEin.anzeige));
+        const cFe = await CA.cpp.run('#include <iostream>\nint main() {\n    int x = 5\n    return x;\n}');
+        report('Übersetzungsfehler mit Typ, Zeile und deutscher Erklärung', cFe.fehler && cFe.fehler.typ === 'Semikolon fehlt' && cFe.fehler.zeile === 3 && /Semikolon/.test(cFe.fehler.erklaerung), JSON.stringify(cFe.fehler));
+        const cWarn = await CA.cpp.run('#include <iostream>\nint main() {\n    int a = 1;\n    if (a = 2) { std::cout << a << std::endl; }\n    return 0;\n}');
+        report('Warnungen (z. B. = statt ==) werden mit Erklärung geliefert, Programm läuft trotzdem', cWarn.ok && cWarn.warnungen.some((w) => /==/.test(w.erklaerung)), JSON.stringify(cWarn.warnungen));
+        const cDiv = await CA.cpp.run('#include <iostream>\nint main() { int n = 0; std::cin >> n; std::cout << 10 / n << std::endl; return 0; }', { stdin: '0' });
+        report('Division durch null wird als Absturz mit Erklärung gemeldet', cDiv.fehler && cDiv.fehler.typ === 'Division durch null', JSON.stringify(cDiv.fehler));
+        const cEndlos = await CA.cpp.run('int main() { volatile int i = 0; while (true) { i++; } }', { zeitlimit: 2000 });
+        report('Endlosschleife wird nach dem Zeitlimit abgebrochen', cEndlos.fehler && cEndlos.fehler.typ === 'Zeitlimit', JSON.stringify(cEndlos.fehler));
+        const cDanach = await CA.cpp.run('#include <iostream>\nint main() { std::cout << "weiter" << std::endl; return 0; }');
+        report('Nach dem Abbruch läuft C++ wieder', cDanach.ok && cDanach.ausgabe.trim() === 'weiter', JSON.stringify(cDanach.fehler));
+        const cDatei = await CA.cpp.run('#include <cstdio>\nint main() { FILE* f = fopen("/etc/passwd", "r"); return f ? 1 : 0; }');
+        report('C++-Programme haben keinen Dateizugriff', cDatei.ok && cDatei.exitCode === 0, JSON.stringify(cDatei));
+      }
+
+      const failed = results.filter((r) => !r.ok).length;
+      const sum = document.getElementById('summary');
+      sum.textContent = failed ? failed + ' von ' + results.length + ' Tests fehlgeschlagen' : 'Alle ' + results.length + ' Tests bestanden';
+      sum.className = failed ? 'fail' : 'ok';
+      window.SELBSTTEST = { total: results.length, failed, fehler: results.filter((r) => !r.ok).map((r) => r.name) };
+    })();
+  </script>
+</body>
+</html>

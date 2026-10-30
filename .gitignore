@@ -1,0 +1,14 @@
+# Abhängigkeiten (falls später welche dazukommen)
+node_modules/
+
+# Lokale Werkzeug-Einstellungen
+.claude/
+
+# Betriebssystem-Dateien
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs und exportierte Fortschrittsdateien
+*.log
+*-fortschritt-*.json

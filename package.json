@@ -1,0 +1,11 @@
+{
+  "name": "syntaxjump",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "SyntaxJump – interaktive Lern-App für HTML, CSS, JavaScript, Python, SQL und C++, ohne Abhängigkeiten. Name: js/marke.js",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "start": "npx --yes http-server -p 5173 -c-1 ."
+  }
+}
