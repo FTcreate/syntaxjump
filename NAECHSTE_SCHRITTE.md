@@ -41,6 +41,8 @@
   - C++: Arrays, `std::vector`, `std::string`, Algorithmen, `std::map`.
   - **Tests:** 116 Node-Tests und 267 Browser-Tests (der C++-Teil dauert etwa 15 Minuten).
 
+- **Vorschläge beim Tippen** (04.11.2026): Autovervollständigung in allen Editoren (HTML, CSS, JS, Python, SQL, C++) mit Tab-Übernahme und Sprungmarken; eigene Variablennamen und Tabellen/Spalten der Beispieldatenbank; abschaltbar in den Einstellungen. 127 Node-Tests.
+
 ## Offen (Vorschlag für die Reihenfolge)
 
 1. **C++ 16–20:** Gültigkeitsbereiche/`const`/`auto`, Speicher, Zeiger, Zeiger und Arrays, dynamischer Speicher.

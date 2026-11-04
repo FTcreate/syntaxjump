@@ -355,6 +355,18 @@ label.field > span { display: block; font-size: 13px; color: var(--text-2); marg
   resize: none; outline: none; overflow: auto; min-height: 0;
 }
 .ed-ta::selection { background: rgba(45, 212, 191, .28); color: transparent; }
+/* Vorschläge beim Tippen */
+.ed-vs {
+  position: absolute; z-index: 5; min-width: 220px; max-width: min(420px, 90%);
+  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--radius-s);
+  box-shadow: var(--shadow); overflow: hidden; font-size: 13px;
+}
+.ed-vs-item { display: flex; gap: 14px; justify-content: space-between; align-items: baseline; padding: 3px 10px; cursor: pointer; white-space: nowrap; }
+.ed-vs-item.on { background: var(--accent-bg); }
+.ed-vs-item.on .ed-vs-label { color: var(--accent-2); }
+.ed-vs-label { font-family: var(--mono); color: var(--text); }
+.ed-vs-info { font: 11.5px var(--sans); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+.ed-vs-fuss { font: 11px var(--sans); color: var(--text-3); padding: 4px 10px; border-top: 1px solid var(--line); }
 
 /* 7. Labor ----------------------------------------------- */
 .lab { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }

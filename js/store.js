@@ -22,6 +22,7 @@
         serieAnzeigen: false,
         herausforderung: false,
         autoVorschau: true,
+        vorschlaege: true,    // Vorschläge beim Tippen im Editor
         schriftgroesse: 14,
         track: 'web',         // aktiver Lernbereich: 'web', 'python', 'sql' oder 'cpp'
       },

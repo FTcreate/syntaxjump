@@ -99,6 +99,9 @@
         opts.onChange && opts.onChange(getFiles());
       },
       onRun: () => run(true),
+      vorschlaege: () => store.state.einstellungen.vorschlaege !== false,
+      // In SQL kennen die Vorschläge auch die Tabellen und Spalten der Beispieldatenbank
+      woerter: () => (isSql && CA.inhalt.datenbank(slot.db) ? CA.vorschlaege.sqlWoerter(CA.inhalt.datenbank(slot.db).sql) : []),
     });
     editor.setFontSize(store.state.einstellungen.schriftgroesse || 14);
 

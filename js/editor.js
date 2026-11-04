@@ -2,7 +2,9 @@
    Technik: Ein durchsichtiges <textarea> (für die Eingabe) liegt exakt über einem <pre> (für die Farben).
    Beide nutzen dieselbe Schrift und dieselben Abstände, daher stehen die Buchstaben genau übereinander.
    Tastatur:  Tab = einrücken (2 Leerzeichen, in Python und C++ 4) · Umschalt+Tab = ausrücken · Enter = Einrückung übernehmen
-              Strg+Enter = Ausführen · Esc und dann Tab = Editor verlassen */
+              Strg+Enter = Ausführen · Esc und dann Tab = Editor verlassen
+   Vorschläge beim Tippen (opts.vorschlaege): Liste unter dem Cursor, Tab übernimmt, ↑/↓ wählt, Esc schließt.
+   Nach dem Übernehmen springt Tab zur nächsten Stelle der Vorlage (z. B. von der Bedingung in die nächste Zeile). */
 (function () {
   const CA = (globalThis.CA = globalThis.CA || {});
   // Python und C++ verwenden üblicherweise 4 Leerzeichen pro Ebene, HTML/CSS/JS hier 2
@@ -24,6 +26,100 @@
     const ta = root.querySelector('textarea');
     ta.setAttribute('aria-label', opts.label || 'Code-Editor');
     ta.value = opts.value || '';
+
+    // Vorschlagsliste
+    const wrap = root.querySelector('.ed-wrap');
+    const liste = document.createElement('div');
+    liste.className = 'ed-vs hidden';
+    liste.id = 'ed-vs-' + Math.random().toString(36).slice(2, 8);
+    liste.setAttribute('role', 'listbox');
+    liste.setAttribute('aria-label', 'Vorschläge');
+    wrap.appendChild(liste);
+    ta.setAttribute('aria-autocomplete', 'list');
+    ta.setAttribute('aria-controls', liste.id);
+    let vs = null;          // aktuelle Vorschläge { laenge, items }
+    let aktiv = 0;          // markierter Eintrag
+    let sprung = null;      // weitere Sprungziele der übernommenen Vorlage (Abstand vom Textende)
+    let uebernehmen = false;
+
+    const vsOffen = () => !liste.classList.contains('hidden');
+    function vsSchliessen() {
+      if (!vsOffen()) return;
+      liste.classList.add('hidden');
+      ta.removeAttribute('aria-activedescendant');
+      vs = null;
+    }
+    function vsZeigen() {
+      const s = ta.selectionStart;
+      if (!CA.vorschlaege || !opts.vorschlaege || !opts.vorschlaege() || s !== ta.selectionEnd) return vsSchliessen();
+      const r = CA.vorschlaege.finden(lang, ta.value.slice(0, s), ta.value, opts.woerter ? opts.woerter() : []);
+      if (!r) return vsSchliessen();
+      vs = r;
+      aktiv = 0;
+      vsZeichnen();
+      vsPosition();
+    }
+    function vsZeichnen() {
+      liste.innerHTML = '';
+      vs.items.forEach((it, i) => {
+        const z = document.createElement('div');
+        z.className = 'ed-vs-item' + (i === aktiv ? ' on' : '');
+        z.id = liste.id + '-' + i;
+        z.setAttribute('role', 'option');
+        z.setAttribute('aria-selected', i === aktiv ? 'true' : 'false');
+        const l = document.createElement('span');
+        l.className = 'ed-vs-label';
+        l.textContent = it.label;
+        const info = document.createElement('span');
+        info.className = 'ed-vs-info';
+        info.textContent = it.info || '';
+        z.append(l, info);
+        z.addEventListener('mousedown', (e) => { e.preventDefault(); vsUebernehmen(i); });
+        liste.appendChild(z);
+      });
+      const fuss = document.createElement('div');
+      fuss.className = 'ed-vs-fuss';
+      fuss.textContent = 'Tab übernehmen · ↑↓ wählen · Esc schließen';
+      liste.appendChild(fuss);
+      liste.classList.remove('hidden');
+      ta.setAttribute('aria-activedescendant', liste.id + '-' + aktiv);
+    }
+    function vsPosition() {
+      const vorher = ta.value.slice(0, ta.selectionStart);
+      const zeile = vorher.split('\n').length - 1;
+      const spalte = vorher.length - vorher.lastIndexOf('\n') - 1;
+      const cs = getComputedStyle(ta);
+      const lh = parseFloat(cs.lineHeight) || 22;
+      const mess = document.createElement('span');
+      mess.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
+      mess.textContent = 'M'.repeat(40);
+      root.appendChild(mess);
+      const zw = mess.getBoundingClientRect().width / 40;
+      mess.remove();
+      let top = parseFloat(cs.paddingTop) + (zeile + 1) * lh - ta.scrollTop + 2;
+      let left = parseFloat(cs.paddingLeft) + spalte * zw - ta.scrollLeft;
+      if (top + liste.offsetHeight > wrap.clientHeight && top - lh - liste.offsetHeight > 0) top = top - lh - liste.offsetHeight - 4;
+      left = Math.max(4, Math.min(left, wrap.clientWidth - liste.offsetWidth - 4));
+      liste.style.top = top + 'px';
+      liste.style.left = left + 'px';
+    }
+    function vsUebernehmen(i) {
+      const it = vs.items[i];
+      const ende = ta.selectionStart;
+      const start = Math.max(0, ende - (it.laenge != null ? it.laenge : vs.laenge));
+      const v = ta.value;
+      const zeilenAnfang = v.lastIndexOf('\n', start - 1) + 1;
+      const einzug = (v.slice(zeilenAnfang, start).match(/^[ \t]*/) || [''])[0];
+      const p = CA.vorschlaege.vorbereiten(it.einfuegen, einrueckung(lang), einzug);
+      vsSchliessen();
+      uebernehmen = true;
+      replaceRange(start, ende, p.text, start + p.ziele[0]);
+      uebernehmen = false;
+      // Neue Sprungziele vor die noch offenen einer äußeren Vorlage setzen (deren Abstand zum Textende bleibt gleich)
+      const laenge = ta.value.length;
+      const neu = p.ziele.slice(1).map((z) => laenge - (start + z));
+      sprung = neu.length || sprung ? neu.concat(sprung || []) : null;
+    }
 
     function paint() {
       // Ein Leerzeichen am Ende, damit eine leere letzte Zeile mitgezeichnet wird
@@ -49,9 +145,38 @@
       ta.dispatchEvent(new Event('input'));
     }
 
-    ta.addEventListener('input', () => { paint(); opts.onChange && opts.onChange(ta.value); });
-    ta.addEventListener('scroll', sync);
+    ta.addEventListener('input', (e) => {
+      paint();
+      opts.onChange && opts.onChange(ta.value);
+      if (uebernehmen) return;
+      // Nur beim Tippen und Löschen nachschlagen – nicht beim Einfügen oder bei eigenen Änderungen
+      if (e.inputType === 'insertText' || (e.inputType === 'deleteContentBackward' && vsOffen())) vsZeigen();
+      else vsSchliessen();
+    });
+    ta.addEventListener('scroll', () => { sync(); vsSchliessen(); });
+    ta.addEventListener('blur', vsSchliessen);
+    ta.addEventListener('mousedown', () => { vsSchliessen(); sprung = null; });
     ta.addEventListener('keydown', (e) => {
+      if (vsOffen()) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          aktiv = (aktiv + (e.key === 'ArrowDown' ? 1 : -1) + vs.items.length) % vs.items.length;
+          vsZeichnen();
+          return;
+        }
+        if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); vsUebernehmen(aktiv); return; }
+        if (e.key === 'Escape') { e.preventDefault(); vsSchliessen(); return; }
+        if (['Enter', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) vsSchliessen();
+      }
+      // Zur nächsten Stelle der übernommenen Vorlage springen
+      if (e.key === 'Tab' && !e.shiftKey && sprung && ta.selectionStart === ta.selectionEnd && !escaped) {
+        e.preventDefault();
+        const pos = Math.max(0, Math.min(ta.value.length, ta.value.length - sprung.shift()));
+        ta.setSelectionRange(pos, pos);
+        if (!sprung.length) sprung = null;
+        return;
+      }
+      if (e.key === 'Enter' || e.key === 'Escape') sprung = null;
       if (e.key === 'Escape') { escaped = true; return; }
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); opts.onRun && opts.onRun(); return; }
       const INDENT = einrueckung(lang);
@@ -97,8 +222,8 @@
       root,
       textarea: ta,
       get value() { return ta.value; },
-      set value(v) { ta.value = v || ''; paint(); },
-      setLang(l) { lang = l; paint(); },
+      set value(v) { ta.value = v || ''; sprung = null; vsSchliessen(); paint(); },
+      setLang(l) { lang = l; vsSchliessen(); paint(); },
       setMarkers(m) { markers = m || {}; paint(); },
       focus() { ta.focus(); },
       gotoLine(n) {
