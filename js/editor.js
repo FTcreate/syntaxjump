@@ -4,11 +4,14 @@
    Tastatur:  Tab = einrücken (2 Leerzeichen, in Python und C++ 4) · Umschalt+Tab = ausrücken · Enter = Einrückung übernehmen
               Strg+Enter = Ausführen · Esc und dann Tab = Editor verlassen
    Vorschläge beim Tippen (opts.vorschlaege): Liste unter dem Cursor, Tab übernimmt, ↑/↓ wählt, Esc schließt.
+   „?" (oder Strg+Leertaste) zeigt eine Erklärung, was der Code tut, und eine Vorschau des Eingefügten.
    Nach dem Übernehmen springt Tab zur nächsten Stelle der Vorlage (z. B. von der Bedingung in die nächste Zeile). */
 (function () {
   const CA = (globalThis.CA = globalThis.CA || {});
   // Python und C++ verwenden üblicherweise 4 Leerzeichen pro Ebene, HTML/CSS/JS hier 2
   const einrueckung = (lang) => (lang === 'py' || lang === 'cpp' ? '    ' : '  ');
+  // Ist die Erklärung einmal geöffnet, bleibt sie für alle Editoren der Seite offen, bis man sie schließt
+  let hilfeOffen = false;
 
   function createEditor(container, opts) {
     opts = opts || {};
@@ -61,6 +64,7 @@
     }
     function vsZeichnen() {
       liste.innerHTML = '';
+      liste.classList.toggle('mit-hilfe', hilfeOffen);
       vs.items.forEach((it, i) => {
         const z = document.createElement('div');
         z.className = 'ed-vs-item' + (i === aktiv ? ' on' : '');
@@ -73,16 +77,61 @@
         const info = document.createElement('span');
         info.className = 'ed-vs-info';
         info.textContent = it.info || '';
-        z.append(l, info);
-        z.addEventListener('mousedown', (e) => { e.preventDefault(); vsUebernehmen(i); });
+        const frage = document.createElement('button');
+        frage.type = 'button';
+        frage.tabIndex = -1;
+        frage.className = 'ed-vs-frage' + (hilfeOffen && i === aktiv ? ' on' : '');
+        frage.textContent = '?';
+        frage.title = 'Was macht das?';
+        frage.setAttribute('aria-label', 'Erklärung zu ' + it.label);
+        frage.setAttribute('aria-expanded', hilfeOffen && i === aktiv ? 'true' : 'false');
+        frage.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          ta.focus();
+          // Derselbe Eintrag: Erklärung zu- und aufklappen; ein anderer: dessen Erklärung zeigen
+          hilfeOffen = !(hilfeOffen && aktiv === i);
+          aktiv = i;
+          vsZeichnen();
+          vsPosition();
+        });
+        z.append(l, info, frage);
+        z.addEventListener('mousedown', (e) => { e.preventDefault(); ta.focus(); vsUebernehmen(i); });
         liste.appendChild(z);
       });
+      if (hilfeOffen) liste.appendChild(vsDetail(vs.items[aktiv]));
       const fuss = document.createElement('div');
       fuss.className = 'ed-vs-fuss';
-      fuss.textContent = 'Tab übernehmen · ↑↓ wählen · Esc schließen';
+      fuss.textContent = 'Tab übernehmen · ↑↓ wählen · ? oder Strg+Leertaste erklärt · Esc schließen';
       liste.appendChild(fuss);
       liste.classList.remove('hidden');
       ta.setAttribute('aria-activedescendant', liste.id + '-' + aktiv);
+    }
+    // Erklärfeld: was der Code tut und was genau eingefügt wird
+    function vsDetail(it) {
+      const box = document.createElement('div');
+      box.className = 'ed-vs-detail';
+      box.setAttribute('aria-live', 'polite');
+      const kopf = document.createElement('div');
+      kopf.className = 'ed-vs-detail-kopf';
+      kopf.textContent = it.label;
+      const text = document.createElement('div');
+      text.className = 'ed-vs-detail-text';
+      const erkl = it.erklaerung || it.info || 'Zu diesem Vorschlag gibt es noch keine Erklärung.';
+      if (CA.util && CA.util.inline) text.innerHTML = CA.util.inline(erkl);
+      else text.textContent = erkl;
+      box.append(kopf, text);
+      const vorschau = CA.vorschlaege.vorschau(it.einfuegen);
+      if (vorschau.trim() !== it.label) {
+        const t = document.createElement('div');
+        t.className = 'ed-vs-detail-titel';
+        t.textContent = vorschau.includes('…') ? 'Wird eingefügt (… = hier tippst du weiter):' : 'Wird eingefügt:';
+        const pre = document.createElement('pre');
+        pre.className = 'ed-vs-detail-code';
+        pre.textContent = vorschau;
+        box.append(t, pre);
+      }
+      return box;
     }
     function vsPosition() {
       const vorher = ta.value.slice(0, ta.selectionStart);
@@ -154,7 +203,8 @@
       else vsSchliessen();
     });
     ta.addEventListener('scroll', () => { sync(); vsSchliessen(); });
-    ta.addEventListener('blur', vsSchliessen);
+    // Erst kurz warten: Auf Touch-Geräten verliert das Textfeld beim Antippen der Liste kurz den Fokus
+    ta.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ta) vsSchliessen(); }, 200));
     ta.addEventListener('mousedown', () => { vsSchliessen(); sprung = null; });
     ta.addEventListener('keydown', (e) => {
       if (vsOffen()) {
@@ -165,6 +215,7 @@
           return;
         }
         if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); vsUebernehmen(aktiv); return; }
+        if (e.key === ' ' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); hilfeOffen = !hilfeOffen; vsZeichnen(); vsPosition(); return; }
         if (e.key === 'Escape') { e.preventDefault(); vsSchliessen(); return; }
         if (['Enter', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) vsSchliessen();
       }
@@ -176,6 +227,8 @@
         if (!sprung.length) sprung = null;
         return;
       }
+      // Strg+Leertaste ohne offene Liste: Vorschläge für die aktuelle Stelle anzeigen
+      if (e.key === ' ' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); vsZeigen(); return; }
       if (e.key === 'Enter' || e.key === 'Escape') sprung = null;
       if (e.key === 'Escape') { escaped = true; return; }
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); opts.onRun && opts.onRun(); return; }

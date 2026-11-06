@@ -42,6 +42,7 @@
   - **Tests:** 116 Node-Tests und 267 Browser-Tests (der C++-Teil dauert etwa 15 Minuten).
 
 - **Vorschläge beim Tippen** (04.11.2026): Autovervollständigung in allen Editoren (HTML, CSS, JS, Python, SQL, C++) mit Tab-Übernahme und Sprungmarken; eigene Variablennamen und Tabellen/Spalten der Beispieldatenbank; abschaltbar in den Einstellungen. 127 Node-Tests.
+- **„?" an jedem Vorschlag** (06.11.2026): Erklärung in einfachen Worten plus Vorschau des eingefügten Codes; 342 eingebaute Vorschläge mit eigener Erklärung (`js/vorschlaege-erklaerungen.js`), Strg+Leertaste, Touch-freundlich. 130 Node-Tests. Offen: auf einem echten Handy/Tablet testen (bisher nur in der Handy-Ansicht im Browser).
 
 ## Offen (Vorschlag für die Reihenfolge)
 

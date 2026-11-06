@@ -52,6 +52,7 @@ Der Fortschritt liegt im `localStorage` des Browsers (Schlüssel `coding-akademi
 │   ├── sql.js              SQL-Laufzeit (SQLite/sql.js im Worker in der Sandbox) + SQL-Prüfungen
 │   ├── cpp.js              C++-Laufzeit (Clang/@yowasp/clang + eigenes Mini-WASI im Worker in der Sandbox) + C++-Prüfungen
 │   ├── vorschlaege.js      Vorschläge beim Tippen: was je Sprache an der Cursorposition passt (ohne Oberfläche, in Node getestet)
+│   ├── vorschlaege-erklaerungen.js  Erklärtexte für das „?" an jedem Vorschlag
 │   ├── editor.js           Code-Editor ohne externe Bibliothek, inkl. Vorschlagsliste und Sprungmarken
 │   ├── lab.js              Code-Labor (Editor + Vorschau/Terminal/Ergebnistabellen + Versionen)
 │   ├── components.js       Beispiel-Boxen, Hilfesystem, Quizfragen, Prüflisten
@@ -87,9 +88,11 @@ Der Fortschritt liegt im `localStorage` des Browsers (Schlüssel `coding-akademi
 
 `js/vorschlaege.js` liefert für Sprache und Text vor dem Cursor passende Einträge `{ label, einfuegen, info }`. In `einfuegen` steht `\t` für eine Einrückungsebene und `$1`, `$2`, `$0` für Sprungziele: Nach dem Übernehmen steht der Cursor bei `$1`, jedes weitere Tab springt zum nächsten Ziel. Neue Befehle oder Vorlagen ergänzt man in den Listen dort (z. B. `PY_WOERTER`, `CPP_STD`) und ergänzt einen Fall in `tests/vorschlaege.test.js`. Im SQL-Labor kommen Tabellen- und Spaltennamen aus der Beispieldatenbank dazu (`sqlWoerter`). Abschaltbar über die Einstellung `vorschlaege`.
 
+Jeder Vorschlag hat einen Schlüssel `k` (z. B. `html:tag:h1`, `cpp:std:cout`). Die Erklärung für das „?" steht unter diesem Schlüssel in `js/vorschlaege-erklaerungen.js` – kurz, für Einsteiger, gern mit Beispiel in Backticks. Ein Test prüft, dass jeder eingebaute Vorschlag eine Erklärung hat und keine Erklärung ohne Vorschlag herumliegt. Erzeugte Einträge (Schluss-Tags, CSS-Selektoren und -Werte, Namen aus der Datenbank oder dem eigenen Code) bekommen eine Erklärung aus einer Vorlage. Bedienung: Klick auf „?" oder Strg+Leertaste klappt die Erklärung auf; sie folgt dann der Auswahl mit ↑/↓. Strg+Leertaste ohne offene Liste zeigt die Vorschläge für die aktuelle Stelle.
+
 ## Tests
 
-- **Logik und Inhalte (Node.js):** `npm test` – 127 Tests für Speicherung, Migration, Datenverlust, XP/Level, Status, Erfolge, Linter, Markdown/Escaping, Vorschläge beim Tippen und die Vollständigkeit aller Inhalte.
+- **Logik und Inhalte (Node.js):** `npm test` – 130 Tests für Speicherung, Migration, Datenverlust, XP/Level, Status, Erfolge, Linter, Markdown/Escaping, Vorschläge beim Tippen und die Vollständigkeit aller Inhalte.
 - **Browser-Selbsttest:** `tests/selbsttest.html` über einen lokalen Server öffnen (`npm start`, dann `http://localhost:5173/tests/selbsttest.html`). 267 Tests: Jede Musterlösung besteht ihre Prüfungen (Web, Python, SQL und C++), jeder Startcode nicht, alle Projekt-Meilensteine sind erreichbar, und die Sandbox ist wirklich isoliert (kein Zugriff auf localStorage oder die App, kein fetch, keine Pop-ups, keine Navigation). Dazu Laufzeittests für Python, SQL und C++: Eingaben, Fehlermeldungen, Zeitlimits mit Neustart und Abschottung. Der Python-, SQL- und C++-Teil braucht eine Internetverbindung; der C++-Teil dauert etwa 15 Minuten, weil jede Prüfung wirklich übersetzt und ausgeführt wird.
 
 ## Sicherheit in Kurzform

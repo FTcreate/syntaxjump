@@ -25,7 +25,7 @@
       toggle('herausforderung', 'Herausforderungsmodus', 'Hilfe 3 und 4 öffnen sich erst nach einem eigenen Prüfversuch, Bonusaufgaben werden hervorgehoben. Wird vorgeschlagen, wenn du mehrere Lektionen sicher löst.'),
       toggle('serieAnzeigen', 'Lernserie anzeigen', 'Zeigt aufeinanderfolgende Lerntage in der Kopfzeile. Optional – Pausen haben keine Nachteile.'),
       toggle('autoVorschau', 'Vorschau automatisch aktualisieren', 'Gilt für HTML und CSS. JavaScript wird immer nur über „Ausführen" gestartet.'),
-      toggle('vorschlaege', 'Vorschläge beim Tippen', 'Der Editor schlägt passende Befehle, Tags und Vorlagen vor – mit Tab übernehmen, mit ↑↓ wählen, mit Esc schließen. Nach einer Vorlage springt Tab zur nächsten Stelle. Tipp: Gerade am Anfang lernst du mehr, wenn du auch mal alles selbst tippst.'),
+      toggle('vorschlaege', 'Vorschläge beim Tippen', 'Der Editor schlägt passende Befehle, Tags und Vorlagen vor – mit Tab übernehmen, mit ↑↓ wählen, mit Esc schließen. Das „?" (oder Strg+Leertaste) erklärt, was der Code tut. Nach einer Vorlage springt Tab zur nächsten Stelle. Tipp: Gerade am Anfang lernst du mehr, wenn du auch mal alles selbst tippst.'),
       h('label', { class: 'field', style: 'margin-top:8px' }, h('span', null, 'Schriftgröße im Editor (px)'),
         h('div', { class: 'row' }, size, h('button', { class: 'btn btn-s', type: 'button', onclick: () => {
           const v = Math.max(11, Math.min(22, parseInt(size.value, 10) || 14));

@@ -2,9 +2,10 @@
    Dieses Modul berechnet nur, WAS vorgeschlagen wird – die Anzeige übernimmt editor.js.
    finden(sprache, vorher, text, extra) liefert { laenge, items } oder null:
      laenge  = so viele Zeichen vor dem Cursor werden ersetzt (das bereits Getippte)
-     items   = [{ label, einfuegen, info }]
-   Platzhalter in „einfuegen": $1 = erste Cursorposition, $0 = zweite (Tab springt weiter),
-   \t = eine Einrückungsebene (wird im Editor durch Leerzeichen ersetzt). */
+     items   = [{ label, einfuegen, info, k, erklaerung }]
+   Jeder Vorschlag hat einen Schlüssel k (z. B. „html:tag:h1"); die Erklärung für das „?" steht
+   in js/vorschlaege-erklaerungen.js. Platzhalter in „einfuegen": $1 = erste Cursorposition,
+   $2 = zweite, $0 = letzte (Tab springt weiter), \t = eine Einrückungsebene. */
 (function () {
   const CA = (globalThis.CA = globalThis.CA || {});
   const MAX = 8;
@@ -28,13 +29,14 @@
     article: 'Artikel', aside: 'Randbereich', footer: 'Fußbereich', div: 'Container', ul: 'Liste', ol: 'nummerierte Liste', form: 'Formular',
     table: 'Tabelle', tr: 'Tabellenzeile', style: 'CSS im Dokument', script: 'JavaScript im Dokument' };
   const VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link', 'area', 'base', 'col', 'embed', 'source', 'track', 'wbr']);
-  const GERUEST = '<!doctype html>\n<html lang="de">\n<head>\n\t<meta charset="utf-8">\n\t<title>$1</title>\n</head>\n<body>\n\t$0\n</body>\n</html>';
+  const GERUEST = { label: '!', einfuegen: '<!doctype html>\n<html lang="de">\n<head>\n\t<meta charset="utf-8">\n\t<title>$1</title>\n</head>\n<body>\n\t$0\n</body>\n</html>', info: 'HTML-Grundgerüst', k: 'html:geruest' };
+  const DOCTYPE = { label: 'doctype', einfuegen: '<!doctype html>\n$0', info: 'Dokumenttyp HTML5', k: 'html:doctype' };
 
   function tagItems() {
     const items = [];
-    for (const [name, s] of Object.entries(HTML_SONDER)) items.push({ label: name, einfuegen: s.t, info: s.i });
-    for (const name of BLOCK) if (!HTML_SONDER[name]) items.push({ label: name, einfuegen: '<' + name + '>\n\t$0\n</' + name + '>', info: BLOCK_INFO[name] || '' });
-    for (const [name, info] of Object.entries(INLINE)) items.push({ label: name, einfuegen: '<' + name + '>$0</' + name + '>', info });
+    for (const [name, s] of Object.entries(HTML_SONDER)) items.push({ label: name, einfuegen: s.t, info: s.i, k: 'html:tag:' + name });
+    for (const name of BLOCK) if (!HTML_SONDER[name]) items.push({ label: name, einfuegen: '<' + name + '>\n\t$0\n</' + name + '>', info: BLOCK_INFO[name] || '', k: 'html:tag:' + name });
+    for (const [name, info] of Object.entries(INLINE)) items.push({ label: name, einfuegen: '<' + name + '>$0</' + name + '>', info, k: 'html:tag:' + name });
     return items;
   }
   const TAGS = tagItems();
@@ -43,6 +45,7 @@
   const ATTR_TAG = { a: ['href', 'target'], img: ['src', 'alt', 'width', 'height'], input: ['type', 'name', 'placeholder', 'value', 'required', 'id'],
     label: ['for'], html: ['lang'], meta: ['charset', 'name', 'content'], link: ['rel', 'href'], script: ['src'], form: ['action', 'method'],
     button: ['type', 'onclick'], ol: ['start'], td: ['colspan'], th: ['colspan'] };
+  const attrItem = (a) => ({ label: a, einfuegen: a === 'required' ? 'required' : a + '="$0"', info: 'Attribut', k: 'html:attr:' + a });
 
   function offeneTags(html) {
     const stapel = [];
@@ -61,19 +64,18 @@
     const sc = vorher.lastIndexOf('<script'), scEnde = vorher.lastIndexOf('</script');
     if (sc > scEnde && vorher.indexOf('>', sc) !== -1) return js(vorher.slice(vorher.indexOf('>', sc) + 1), vorher);
 
-    if (vorher.trim() === '!') return { laenge: vorher.length - vorher.lastIndexOf('!'), items: [{ label: '!', einfuegen: GERUEST, info: 'HTML-Grundgerüst' }], start: '!' };
+    if (vorher.trim() === '!') return { laenge: vorher.length - vorher.lastIndexOf('!'), items: [GERUEST] };
     let m;
-    if ((m = vorher.match(/<!([a-zA-Z]*)$/))) return filtern(m[0].length, m[1], [{ label: 'doctype', einfuegen: '<!doctype html>\n$0', info: 'Dokumenttyp HTML5' }]);
+    if ((m = vorher.match(/<!([a-zA-Z]*)$/))) return filtern(m[0].length, m[1], [DOCTYPE]);
     if ((m = vorher.match(/<\/([a-zA-Z0-9]*)$/))) {
       const offen = offeneTags(vorher).reverse();
-      return filtern(m[0].length, m[1], [...new Set(offen)].map((t) => ({ label: t, einfuegen: '</' + t + '>', info: 'schließt <' + t + '>' })), true);
+      return filtern(m[0].length, m[1], [...new Set(offen)].map((t) => ({ label: t, einfuegen: '</' + t + '>', info: 'schließt <' + t + '>', k: 'html:zu:' + t })), true);
     }
     if ((m = vorher.match(/<([a-zA-Z][a-zA-Z0-9]*)?$/))) return filtern(m[0].length, m[1] || '', TAGS, true);
     // Attribute im öffnenden Tag (nicht innerhalb von Anführungszeichen)
     if ((m = vorher.match(/<([a-zA-Z][a-zA-Z0-9]*)(\s[^<>]*)?\s([a-zA-Z-]*)$/)) && ((m[2] || '').split('"').length % 2 === 1)) {
-      const namen = [...(ATTR_TAG[m[1].toLowerCase()] || []), ...ATTR_ALLGEMEIN];
-      const items = namen.map((a) => ({ label: a, einfuegen: a === 'required' ? 'required' : a + '="$0"', info: 'Attribut' }));
-      return filtern(m[3].length, m[3], items, true);
+      const namen = [...new Set([...(ATTR_TAG[m[1].toLowerCase()] || []), ...ATTR_ALLGEMEIN])];
+      return filtern(m[3].length, m[3], namen.map(attrItem), true);
     }
     // Tagname am Zeilenanfang ohne „<" (wie Emmet): div + Tab
     if ((m = vorher.match(/(?:^|\n)[ \t]*([a-zA-Z][a-zA-Z0-9]*)$/)) && m[1].length >= 2) return filtern(m[1].length, m[1], TAGS);
@@ -95,6 +97,11 @@
     color: ['white', 'black', 'red', 'blue', 'green', 'orange', 'gray', 'transparent'], 'background-color': ['white', 'black', 'transparent', '#f1f5f9'],
   };
   const CSS_SELEKTOREN = ['body', 'h1', 'h2', 'h3', 'p', 'a', 'div', 'ul', 'li', 'img', 'header', 'nav', 'main', 'section', 'footer', 'button', 'input', 'span'];
+  const CSS_AT = [
+    { label: '@media', einfuegen: '@media (max-width: $1px) {\n\t$0\n}', info: 'nur bei schmalen Bildschirmen', k: 'css:@media' },
+    { label: '@keyframes', einfuegen: '@keyframes $1 {\n\tfrom { $0 }\n\tto {  }\n}', info: 'Animation', k: 'css:@keyframes' },
+  ];
+  const propItem = (p) => ({ label: p, einfuegen: p + ': $0;', info: 'Eigenschaft', k: 'css:prop:' + p });
 
   function css(vorher) {
     const auf = (vorher.match(/\{/g) || []).length;
@@ -104,21 +111,14 @@
       const dekl = vorher.slice(Math.max(vorher.lastIndexOf(';'), vorher.lastIndexOf('{')) + 1);
       if ((m = dekl.match(/^\s*([a-z-]+)\s*:\s*([a-z0-9#-]*)$/))) {
         const werte = CSS_WERTE[m[1]] || [];
-        return filtern(m[2].length, m[2], werte.map((w) => ({ label: w, einfuegen: w, info: m[1] })), true);
+        return filtern(m[2].length, m[2], werte.map((w) => ({ label: w, einfuegen: w, info: m[1], k: 'css:wert:' + m[1] + ':' + w })), true);
       }
-      if ((m = dekl.match(/^\s*([a-z-]*)$/)) && m[1].length >= 1) {
-        return filtern(m[1].length, m[1], CSS_PROPS.map((p) => ({ label: p, einfuegen: p + ': $0;', info: 'Eigenschaft' })));
-      }
+      if ((m = dekl.match(/^\s*([a-z-]*)$/)) && m[1].length >= 1) return filtern(m[1].length, m[1], CSS_PROPS.map(propItem));
       return null;
     }
-    if ((m = vorher.match(/(?:^|\n|\})\s*(@[a-z-]*)$/))) {
-      return filtern(m[1].length, m[1], [
-        { label: '@media', einfuegen: '@media (max-width: $1px) {\n\t$0\n}', info: 'nur bei schmalen Bildschirmen' },
-        { label: '@keyframes', einfuegen: '@keyframes $1 {\n\tfrom { $0 }\n\tto {  }\n}', info: 'Animation' },
-      ], true);
-    }
+    if ((m = vorher.match(/(?:^|\n|\})\s*(@[a-z-]*)$/))) return filtern(m[1].length, m[1], CSS_AT, true);
     if ((m = vorher.match(/(?:^|\n|\})\s*([a-z][a-z0-9]*)$/)) && m[1].length >= 1) {
-      return filtern(m[1].length, m[1], CSS_SELEKTOREN.map((s) => ({ label: s, einfuegen: s + ' {\n\t$0\n}', info: 'Regel' })));
+      return filtern(m[1].length, m[1], CSS_SELEKTOREN.map((s) => ({ label: s, einfuegen: s + ' {\n\t$0\n}', info: 'Regel', k: 'css:sel:' + s })));
     }
     return null;
   }
@@ -141,19 +141,20 @@
     ['function', 'function $1() {\n\t$0\n}', 'Funktion'], ['const', 'const $0 = ', 'Konstante'], ['let', 'let $0 = ', 'Variable'],
     ['if', 'if ($1) {\n\t$0\n}', 'Bedingung'], ['else', 'else {\n\t$0\n}', 'sonst'], ['for', 'for (let i = 0; i < $1; i++) {\n\t$0\n}', 'Zählschleife'],
     ['while', 'while ($1) {\n\t$0\n}', 'Schleife'], ['return', 'return $0;', 'Rückgabe'], ['console.log', 'console.log($0);', 'Ausgabe in der Konsole'],
-    ['document.querySelector', "document.querySelector('$0')", 'Element suchen'], ['true', 'true', ''], ['false', 'false', ''], ['null', 'null', ''],
+    ['document.querySelector', "document.querySelector('$0')", 'Element suchen'], ['true', 'true', 'wahr'], ['false', 'false', 'falsch'], ['null', 'null', 'kein Wert'],
     ['async', 'async ', ''], ['await', 'await ', ''], ['break', 'break;', ''], ['continue', 'continue;', ''],
   ];
+  const jsMitglied = (obj) => ([l, t]) => ({ label: l, einfuegen: t, info: (obj === '*' ? '' : obj) + '.', k: 'js:mit:' + obj + '.' + l });
+  const JS_WORT_ITEMS = JS_WOERTER.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i, k: 'js:wort:' + l }));
 
   function js(vorher, ganz) {
     let m;
     if ((m = vorher.match(/([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)?$/))) {
-      const liste = JS_MITGLIEDER[m[1]] || JS_MITGLIEDER['*'];
-      return filtern((m[2] || '').length, m[2] || '', liste.map(([l, t]) => ({ label: l, einfuegen: t, info: m[1] + '.' })), true);
+      const obj = JS_MITGLIEDER[m[1]] ? m[1] : '*';
+      return filtern((m[2] || '').length, m[2] || '', JS_MITGLIEDER[obj].map(jsMitglied(obj)).map((it) => Object.assign(it, { info: m[1] + '.' })), true);
     }
     if ((m = vorher.match(/(?:^|[^\w$.])([A-Za-z_$][\w$]*)$/))) {
-      const items = JS_WOERTER.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i }));
-      return woerterFiltern(vorher, m[1], items.concat(dokumentWoerter(ganz, m[1], JS_WOERTER.map((w) => w[0]))));
+      return woerterFiltern(vorher, m[1], JS_WORT_ITEMS.concat(dokumentWoerter(ganz, m[1], JS_WOERTER.map((w) => w[0]))));
     }
     return null;
   }
@@ -166,48 +167,47 @@
     ['items', 'items()', 'Dictionary'], ['keys', 'keys()', 'Dictionary'], ['values', 'values()', 'Dictionary'], ['get', 'get($0)', 'Dictionary'], ['add', 'add($0)', 'Menge']];
   const PY_WOERTER = [
     ['print', 'print($0)', 'Ausgabe'], ['input', 'input("$0")', 'Eingabe'], ['int', 'int($0)', 'in ganze Zahl umwandeln'], ['float', 'float($0)', 'in Kommazahl umwandeln'],
-    ['str', 'str($0)', 'in Text umwandeln'], ['len', 'len($0)', 'Länge'], ['range', 'range($0)', 'Zahlenfolge'], ['list', 'list($0)', ''], ['dict', 'dict($0)', ''],
-    ['set', 'set($0)', ''], ['sorted', 'sorted($0)', 'sortierte Kopie'], ['sum', 'sum($0)', 'Summe'], ['min', 'min($0)', ''], ['max', 'max($0)', ''],
-    ['round', 'round($0)', 'runden'], ['abs', 'abs($0)', ''], ['type', 'type($0)', 'Datentyp'], ['enumerate', 'enumerate($0)', ''], ['zip', 'zip($0)', ''],
+    ['str', 'str($0)', 'in Text umwandeln'], ['len', 'len($0)', 'Länge'], ['range', 'range($0)', 'Zahlenfolge'], ['list', 'list($0)', 'Liste'], ['dict', 'dict($0)', 'Dictionary'],
+    ['set', 'set($0)', 'Menge'], ['sorted', 'sorted($0)', 'sortierte Kopie'], ['sum', 'sum($0)', 'Summe'], ['min', 'min($0)', 'kleinster Wert'], ['max', 'max($0)', 'größter Wert'],
+    ['round', 'round($0)', 'runden'], ['abs', 'abs($0)', 'Betrag'], ['type', 'type($0)', 'Datentyp'], ['enumerate', 'enumerate($0)', 'mit Nummer'], ['zip', 'zip($0)', 'paarweise'],
     ['def', 'def $1():\n\t$0', 'Funktion'], ['if', 'if $1:\n\t$0', 'Bedingung'], ['elif', 'elif $1:\n\t$0', 'sonst wenn'], ['else', 'else:\n\t$0', 'sonst'],
     ['for', 'for $1 in $2:\n\t$0', 'Schleife'], ['for i in range', 'for i in range($1):\n\t$0', 'Zählschleife'], ['while', 'while $1:\n\t$0', 'Schleife'],
-    ['return', 'return $0', 'Rückgabe'], ['import', 'import $0', ''], ['from', 'from $1 import $0', ''], ['True', 'True', ''], ['False', 'False', ''],
-    ['None', 'None', ''], ['and', 'and ', ''], ['or', 'or ', ''], ['not', 'not ', ''], ['break', 'break', ''], ['continue', 'continue', ''], ['pass', 'pass', ''],
+    ['return', 'return $0', 'Rückgabe'], ['import', 'import $0', 'Modul laden'], ['from', 'from $1 import $0', 'Teil eines Moduls'], ['True', 'True', 'wahr'], ['False', 'False', 'falsch'],
+    ['None', 'None', 'kein Wert'], ['and', 'and ', 'und'], ['or', 'or ', 'oder'], ['not', 'not ', 'nicht'], ['break', 'break', ''], ['continue', 'continue', ''], ['pass', 'pass', ''],
     ['class', 'class $1:\n\t$0', 'Klasse'], ['try', 'try:\n\t$1\nexcept $0:\n\t', 'Fehler abfangen'],
   ];
+  const PY_METH_ITEMS = PY_METHODEN.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i, k: 'py:meth:' + l }));
+  const PY_WORT_ITEMS = PY_WOERTER.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i, k: 'py:wort:' + l }));
 
   function python(vorher, ganz) {
     let m;
-    if ((m = vorher.match(/(?:[A-Za-z_]\w*|[)\]"'])\.([A-Za-z_]\w*)?$/))) {
-      return filtern((m[1] || '').length, m[1] || '', PY_METHODEN.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i })), true);
-    }
+    if ((m = vorher.match(/(?:[A-Za-z_]\w*|[)\]"'])\.([A-Za-z_]\w*)?$/))) return filtern((m[1] || '').length, m[1] || '', PY_METH_ITEMS, true);
     if ((m = vorher.match(/(?:^|[^\w.])([A-Za-z_]\w*)$/))) {
-      const items = PY_WOERTER.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i }));
-      return woerterFiltern(vorher, m[1], items.concat(dokumentWoerter(ganz, m[1], PY_WOERTER.map((w) => w[0]))));
+      return woerterFiltern(vorher, m[1], PY_WORT_ITEMS.concat(dokumentWoerter(ganz, m[1], PY_WOERTER.map((w) => w[0]))));
     }
     return null;
   }
 
   // ── SQL ─────────────────────────────────────────────────────────────
   const SQL_WOERTER = [
-    ['SELECT', 'SELECT $0', 'Spalten auswählen'], ['FROM', 'FROM $0', 'Tabelle'], ['WHERE', 'WHERE $0', 'Zeilen filtern'], ['AND', 'AND $0', ''], ['OR', 'OR $0', ''],
-    ['NOT', 'NOT $0', ''], ['IN', 'IN ($0)', 'in einer Liste'], ['BETWEEN', 'BETWEEN $1 AND $0', 'Bereich'], ['LIKE', "LIKE '$0'", 'Muster'],
+    ['SELECT', 'SELECT $0', 'Spalten auswählen'], ['FROM', 'FROM $0', 'Tabelle'], ['WHERE', 'WHERE $0', 'Zeilen filtern'], ['AND', 'AND $0', 'und'], ['OR', 'OR $0', 'oder'],
+    ['NOT', 'NOT $0', 'nicht'], ['IN', 'IN ($0)', 'in einer Liste'], ['BETWEEN', 'BETWEEN $1 AND $0', 'Bereich'], ['LIKE', "LIKE '$0'", 'Muster'],
     ['IS NULL', 'IS NULL', 'Wert fehlt'], ['IS NOT NULL', 'IS NOT NULL', 'Wert vorhanden'], ['AS', 'AS $0', 'neuer Name'], ['DISTINCT', 'DISTINCT $0', 'ohne Duplikate'],
     ['ORDER BY', 'ORDER BY $0', 'sortieren'], ['GROUP BY', 'GROUP BY $0', 'gruppieren'], ['HAVING', 'HAVING $0', 'Gruppen filtern'], ['LIMIT', 'LIMIT $0', 'begrenzen'],
-    ['OFFSET', 'OFFSET $0', ''], ['ASC', 'ASC', 'aufsteigend'], ['DESC', 'DESC', 'absteigend'], ['JOIN', 'JOIN $1 ON $0', 'Tabellen verbinden'],
-    ['LEFT JOIN', 'LEFT JOIN $1 ON $0', 'auch ohne Partner'], ['ON', 'ON $0', ''], ['COUNT(*)', 'COUNT(*)', 'Zeilen zählen'], ['COUNT', 'COUNT($0)', 'Werte zählen'],
-    ['SUM', 'SUM($0)', 'Summe'], ['AVG', 'AVG($0)', 'Durchschnitt'], ['MIN', 'MIN($0)', ''], ['MAX', 'MAX($0)', ''], ['ROUND', 'ROUND($1, 2)', 'runden'],
-    ['UPPER', 'UPPER($0)', ''], ['LOWER', 'LOWER($0)', ''], ['LENGTH', 'LENGTH($0)', ''], ['SUBSTR', 'SUBSTR($1, 1, $0)', 'Textteil'],
+    ['OFFSET', 'OFFSET $0', 'überspringen'], ['ASC', 'ASC', 'aufsteigend'], ['DESC', 'DESC', 'absteigend'], ['JOIN', 'JOIN $1 ON $0', 'Tabellen verbinden'],
+    ['LEFT JOIN', 'LEFT JOIN $1 ON $0', 'auch ohne Partner'], ['ON', 'ON $0', 'Verbindung'], ['COUNT(*)', 'COUNT(*)', 'Zeilen zählen'], ['COUNT', 'COUNT($0)', 'Werte zählen'],
+    ['SUM', 'SUM($0)', 'Summe'], ['AVG', 'AVG($0)', 'Durchschnitt'], ['MIN', 'MIN($0)', 'kleinster Wert'], ['MAX', 'MAX($0)', 'größter Wert'], ['ROUND', 'ROUND($1, 2)', 'runden'],
+    ['UPPER', 'UPPER($0)', 'groß'], ['LOWER', 'LOWER($0)', 'klein'], ['LENGTH', 'LENGTH($0)', 'Länge'], ['SUBSTR', 'SUBSTR($1, 1, $0)', 'Textteil'],
     ['strftime', "strftime('%Y-%m', $0)", 'Datum zerlegen'], ['CASE', 'CASE\n\tWHEN $1 THEN $0\n\tELSE \nEND', 'Fallunterscheidung'],
     ['INSERT INTO', 'INSERT INTO $1 VALUES ($0);', 'Zeile einfügen'], ['UPDATE', 'UPDATE $1 SET $0', 'ändern'], ['DELETE FROM', 'DELETE FROM $1 WHERE $0', 'löschen'],
-    ['CREATE TABLE', 'CREATE TABLE $1 (\n\t$0\n);', 'Tabelle anlegen'], ['NULL', 'NULL', ''],
+    ['CREATE TABLE', 'CREATE TABLE $1 (\n\t$0\n);', 'Tabelle anlegen'], ['NULL', 'NULL', 'kein Wert'],
   ];
+  const SQL_ITEMS = SQL_WOERTER.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i, k: 'sql:wort:' + l }));
 
   function sql(vorher, ganz, extra) {
     const m = vorher.match(/(?:^|[^\w.])([A-Za-z_]\w*)$/);
     if (!m) return null;
-    const items = SQL_WOERTER.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i }))
-      .concat((extra || []).map((w) => ({ label: w, einfuegen: w, info: 'Datenbank' })));
+    const items = SQL_ITEMS.concat((extra || []).map((w) => ({ label: w, einfuegen: w, info: 'Datenbank', k: 'sql:db' })));
     return woerterFiltern(vorher, m[1], items.concat(dokumentWoerter(ganz, m[1], items.map((x) => x.label))));
   }
 
@@ -224,36 +224,37 @@
     ['vector', 'vector<$0>', 'Liste'], ['map', 'map<$1, $0>', 'Schlüssel-Wert-Paare'], ['getline', 'getline(std::cin, $0);', 'ganze Zeile einlesen'],
     ['to_string', 'to_string($0)', 'Zahl → Text'], ['stoi', 'stoi($0)', 'Text → Zahl'], ['sort', 'sort($1.begin(), $1.end());', 'sortieren'],
     ['find', 'find($1.begin(), $1.end(), $0)', 'suchen'], ['count', 'count($1.begin(), $1.end(), $0)', 'zählen'],
-    ['max_element', 'max_element($1.begin(), $1.end())', 'Maximum'], ['size_t', 'size_t', ''], ['greater', 'greater<int>()', 'absteigend'],
-    ['tolower', 'tolower($0)', ''], ['toupper', 'toupper($0)', '']];
+    ['max_element', 'max_element($1.begin(), $1.end())', 'Maximum'], ['size_t', 'size_t', 'Größe/Index'], ['greater', 'greater<int>()', 'absteigend'],
+    ['tolower', 'tolower($0)', 'klein'], ['toupper', 'toupper($0)', 'groß']];
   const CPP_METHODEN = [['push_back', 'push_back($0);', 'anhängen'], ['size', 'size()', 'Anzahl'], ['length', 'length()', 'Länge'], ['empty', 'empty()', 'leer?'],
-    ['at', 'at($0)', 'Zugriff mit Prüfung'], ['substr', 'substr($1, $0)', 'Textteil'], ['begin', 'begin()', ''], ['end', 'end()', ''], ['back', 'back()', 'letztes'],
-    ['front', 'front()', 'erstes'], ['find', 'find($0)', ''], ['contains', 'contains($0)', 'enthalten?'], ['clear', 'clear();', ''], ['erase', 'erase($0)', '']];
+    ['at', 'at($0)', 'Zugriff mit Prüfung'], ['substr', 'substr($1, $0)', 'Textteil'], ['begin', 'begin()', 'Anfang'], ['end', 'end()', 'hinter dem Ende'], ['back', 'back()', 'letztes'],
+    ['front', 'front()', 'erstes'], ['find', 'find($0)', 'suchen'], ['contains', 'contains($0)', 'enthalten?'], ['clear', 'clear();', 'leeren'], ['erase', 'erase($0)', 'entfernen']];
   const CPP_HEADER = ['iostream', 'string', 'vector', 'map', 'algorithm', 'cctype', 'functional', 'cmath'];
   const CPP_WOERTER = [
     ['int main', 'int main() {\n\t$0\n\treturn 0;\n}', 'Hauptprogramm'], ['main', 'int main() {\n\t$0\n\treturn 0;\n}', 'Hauptprogramm'], ['if', 'if ($1) {\n\t$0\n}', 'Bedingung'], ['else', 'else {\n\t$0\n}', 'sonst'],
     ['else if', 'else if ($1) {\n\t$0\n}', 'sonst wenn'], ['for', 'for (int i = 0; i < $1; i++) {\n\t$0\n}', 'Zählschleife'],
     ['for each', 'for (const auto& $1 : $2) {\n\t$0\n}', 'jedes Element'], ['while', 'while ($1) {\n\t$0\n}', 'Schleife'],
-    ['switch', 'switch ($1) {\n\tcase $0:\n\t\tbreak;\n\tdefault:\n\t\tbreak;\n}', 'Fallauswahl'], ['case', 'case $1:\n\t$0\n\tbreak;', ''],
+    ['switch', 'switch ($1) {\n\tcase $0:\n\t\tbreak;\n\tdefault:\n\t\tbreak;\n}', 'Fallauswahl'], ['case', 'case $1:\n\t$0\n\tbreak;', 'ein Fall'],
     ['return', 'return $0;', 'Rückgabe'], ['cout', 'std::cout << $0 << std::endl;', 'Ausgabe'], ['cin', 'std::cin >> $0;', 'Eingabe'],
     ['endl', 'std::endl', 'Zeilenende'], ['string', 'std::string ', 'Text'], ['vector', 'std::vector<$0> ', 'Liste'],
-    ['int', 'int ', 'ganze Zahl'], ['double', 'double ', 'Kommazahl'], ['bool', 'bool ', 'wahr/falsch'], ['char', 'char ', 'Zeichen'], ['void', 'void ', ''],
-    ['auto', 'auto ', ''], ['const', 'const ', ''], ['true', 'true', ''], ['false', 'false', ''], ['break', 'break;', ''], ['continue', 'continue;', ''],
-    ['struct', 'struct $1 {\n\t$0\n};', ''], ['static_cast', 'static_cast<double>($0)', 'umwandeln'],
+    ['int', 'int ', 'ganze Zahl'], ['double', 'double ', 'Kommazahl'], ['bool', 'bool ', 'wahr/falsch'], ['char', 'char ', 'Zeichen'], ['void', 'void ', 'kein Rückgabewert'],
+    ['auto', 'auto ', 'Typ ableiten'], ['const', 'const ', 'unveränderlich'], ['true', 'true', 'wahr'], ['false', 'false', 'falsch'], ['break', 'break;', ''], ['continue', 'continue;', ''],
+    ['struct', 'struct $1 {\n\t$0\n};', 'eigener Datentyp'], ['static_cast', 'static_cast<double>($0)', 'umwandeln'],
   ];
+  const CPP_STD_ITEMS = CPP_STD.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i, k: 'cpp:std:' + l }));
+  const CPP_METH_ITEMS = CPP_METHODEN.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i, k: 'cpp:meth:' + l }));
+  const CPP_WORT_ITEMS = CPP_WOERTER.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i, k: 'cpp:wort:' + l }));
+  const CPP_INCLUDE = [{ label: '#include', einfuegen: '#include <$0>', info: 'Bibliothek einbinden', k: 'cpp:include' }]
+    .concat(CPP_HEADER.map((h) => ({ label: '#include <' + h + '>', einfuegen: '#include <' + h + '>\n', info: 'Bibliothek', k: 'cpp:hdr:' + h })));
 
   function cpp(vorher, ganz) {
     let m;
-    if ((m = vorher.match(/#include\s*<(\w*)$/))) return filtern(m[1].length, m[1], CPP_HEADER.map((h) => ({ label: h, einfuegen: h + '>', info: 'Bibliothek' })), true);
-    if ((m = vorher.match(/(?:^|\n)\s*(#\w*)$/))) {
-      return filtern(m[1].length, m[1], [{ label: '#include', einfuegen: '#include <$0>', info: 'Bibliothek einbinden' }]
-        .concat(CPP_HEADER.map((h) => ({ label: '#include <' + h + '>', einfuegen: '#include <' + h + '>\n', info: '' }))), true);
-    }
-    if ((m = vorher.match(/std::(\w*)$/))) return filtern(m[1].length, m[1], CPP_STD.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i })), true);
-    if ((m = vorher.match(/(?:[A-Za-z_]\w*|[)\]])\s*(?:\.|->)(\w*)$/))) return filtern(m[1].length, m[1], CPP_METHODEN.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i })), true);
+    if ((m = vorher.match(/#include\s*<(\w*)$/))) return filtern(m[1].length, m[1], CPP_HEADER.map((h) => ({ label: h, einfuegen: h + '>', info: 'Bibliothek', k: 'cpp:hdr:' + h })), true);
+    if ((m = vorher.match(/(?:^|\n)\s*(#\w*)$/))) return filtern(m[1].length, m[1], CPP_INCLUDE, true);
+    if ((m = vorher.match(/std::(\w*)$/))) return filtern(m[1].length, m[1], CPP_STD_ITEMS, true);
+    if ((m = vorher.match(/(?:[A-Za-z_]\w*|[)\]])\s*(?:\.|->)(\w*)$/))) return filtern(m[1].length, m[1], CPP_METH_ITEMS, true);
     if ((m = vorher.match(/(?:^|[^\w:.#])([A-Za-z_]\w*)$/))) {
-      const items = CPP_WOERTER.map(([l, t, i]) => ({ label: l, einfuegen: t, info: i }));
-      return woerterFiltern(vorher, m[1], items.concat(dokumentWoerter(ganz, m[1], CPP_WOERTER.map((w) => w[0]))));
+      return woerterFiltern(vorher, m[1], CPP_WORT_ITEMS.concat(dokumentWoerter(ganz, m[1], CPP_WOERTER.map((w) => w[0]))));
     }
     return null;
   }
@@ -265,8 +266,8 @@
     const zaehl = new Map();
     for (const w of String(ganz || '').match(/[A-Za-z_][A-Za-z0-9_]{2,}/g) || []) zaehl.set(w, (zaehl.get(w) || 0) + 1);
     return [...zaehl.keys()]
-      .filter((w) => !schon.has(w.toLowerCase()) && w !== teil && !(w.startsWith(teil) && zaehl.get(w) === 1 && w.length === teil.length))
-      .map((w) => ({ label: w, einfuegen: w, info: 'aus deinem Code' }));
+      .filter((w) => !schon.has(w.toLowerCase()) && w !== teil)
+      .map((w) => ({ label: w, einfuegen: w, info: 'aus deinem Code', k: 'eigen' }));
   }
 
   // Wort-Vorschläge: einzelnes Wort – und für Einträge aus zwei Wörtern („int main", „ORDER BY") auch die letzten zwei Wörter
@@ -293,18 +294,41 @@
     return { laenge, items: passend.slice(0, MAX) };
   }
 
-  function finden(sprache, vorher, text, extra) {
-    vorher = String(vorher || '');
-    if (sprache === 'html') return html(vorher);
-    if (sprache === 'css') return css(vorher);
-    if (sprache === 'js') return js(vorher, text);
-    if (sprache === 'py') return python(vorher, text);
-    if (sprache === 'sql') return sql(vorher, text, extra);
-    if (sprache === 'cpp') return cpp(vorher, text);
-    return null;
+  // Erklärung für das „?" – aus js/vorschlaege-erklaerungen.js, für erzeugte Einträge aus einer Vorlage
+  function erklaerung(it) {
+    const E = CA.vorschlaegeErklaerungen || {};
+    if (E[it.k]) return E[it.k];
+    const teile = String(it.k || '').split(':');
+    if (teile[0] === 'html' && teile[1] === 'zu') return 'Schließt das zuletzt geöffnete `<' + teile[2] + '>`. Zu jedem öffnenden Tag gehört ein schließendes – sonst gerät der Aufbau der Seite durcheinander.';
+    if (teile[0] === 'css' && teile[1] === 'sel') return 'Eine CSS-Regel für alle `<' + teile[2] + '>`-Elemente der Seite. Zwischen die geschweiften Klammern schreibst du Eigenschaften, zum Beispiel `color: red;`.';
+    if (teile[0] === 'css' && teile[1] === 'wert') return 'Setzt `' + teile[2] + '` auf den Wert `' + teile.slice(3).join(':') + '`. ' + (E['css:prop:' + teile[2]] || '');
+    if (it.k === 'sql:db') return 'Ein Name aus der Beispieldatenbank – eine Tabelle oder eine Spalte. Mit „Datenbank ansehen" siehst du, was darin steht.';
+    if (it.k === 'eigen') return 'Ein Name aus deinem eigenen Code, zum Beispiel eine Variable oder Funktion, die du schon angelegt hast. Übernehmen spart Tipparbeit und verhindert Tippfehler.';
+    return it.info || '';
   }
 
-  // Einfügetext vorbereiten: Einrückung, Platzhalter $1/$0 → Positionen
+  function finden(sprache, vorher, text, extra) {
+    vorher = String(vorher || '');
+    let r = null;
+    if (sprache === 'html') r = html(vorher);
+    else if (sprache === 'css') r = css(vorher);
+    else if (sprache === 'js') r = js(vorher, text);
+    else if (sprache === 'py') r = python(vorher, text);
+    else if (sprache === 'sql') r = sql(vorher, text, extra);
+    else if (sprache === 'cpp') r = cpp(vorher, text);
+    if (r) r.items = r.items.map((it) => Object.assign({}, it, { erklaerung: erklaerung(it) }));
+    return r;
+  }
+
+  // Alle fest eingebauten Vorschläge – für die Tests, damit keiner ohne Erklärung bleibt
+  function katalog() {
+    const js = Object.entries(JS_MITGLIEDER).flatMap(([obj, liste]) => liste.map(jsMitglied(obj)));
+    const attr = [...new Set([...Object.values(ATTR_TAG).flat(), ...ATTR_ALLGEMEIN])].map(attrItem);
+    return [GERUEST, DOCTYPE, ...TAGS, ...attr, ...CSS_PROPS.map(propItem), ...CSS_AT, ...js, ...JS_WORT_ITEMS, ...PY_METH_ITEMS, ...PY_WORT_ITEMS,
+      ...SQL_ITEMS, ...CPP_STD_ITEMS, ...CPP_METH_ITEMS, ...CPP_WORT_ITEMS, ...CPP_INCLUDE];
+  }
+
+  // Einfügetext vorbereiten: Einrückung, Platzhalter $1/$2/$0 → Positionen
   function vorbereiten(einfuegen, einrueckung, zeilenEinzug) {
     let text = einfuegen.replace(/\t/g, einrueckung).replace(/\n/g, '\n' + zeilenEinzug);
     const marken = {};
@@ -322,5 +346,10 @@
     return { text, ziele: ziele.length ? ziele : [text.length] };
   }
 
-  CA.vorschlaege = { finden, vorbereiten, sqlWoerter };
+  // Vorschau für das Erklärfeld: so sieht das Eingefügte aus (Platzhalter als „…")
+  function vorschau(einfuegen) {
+    return String(einfuegen).replace(/\t/g, '  ').replace(/\$[0-2]/g, '…').replace(/\n+$/, '');
+  }
+
+  CA.vorschlaege = { finden, vorbereiten, vorschau, sqlWoerter, katalog };
 })();

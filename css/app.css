@@ -367,6 +367,28 @@ label.field > span { display: block; font-size: 13px; color: var(--text-2); marg
 .ed-vs-label { font-family: var(--mono); color: var(--text); }
 .ed-vs-info { font: 11.5px var(--sans); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
 .ed-vs-fuss { font: 11px var(--sans); color: var(--text-3); padding: 4px 10px; border-top: 1px solid var(--line); }
+.ed-vs.mit-hilfe { min-width: min(340px, 92%); }
+.ed-vs-frage {
+  flex-shrink: 0; width: 20px; height: 20px; margin-left: 2px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--line-2); background: transparent; color: var(--text-3);
+  font: 600 11px/18px var(--sans); cursor: pointer;
+}
+.ed-vs-frage:hover, .ed-vs-frage.on { color: var(--accent-2); border-color: var(--accent); background: var(--accent-bg); }
+.ed-vs-item .ed-vs-info { flex: 1; text-align: right; }
+.ed-vs-detail { border-top: 1px solid var(--line); padding: 8px 10px 10px; background: var(--bg-2); white-space: normal; max-width: 420px; }
+.ed-vs-detail-kopf { font: 600 12.5px var(--mono); color: var(--accent-2); margin-bottom: 3px; }
+.ed-vs-detail-text { font: 12.5px/1.5 var(--sans); color: var(--text); }
+.ed-vs-detail-text code { font-size: .92em; }
+.ed-vs-detail-titel { font: 11px var(--sans); color: var(--text-3); margin: 8px 0 3px; }
+.ed-vs-detail-code { margin: 0; padding: 6px 8px; background: #0f1115; border: 1px solid var(--line); border-radius: 4px;
+  font: 12px/1.45 var(--mono); color: var(--text); white-space: pre; overflow-x: auto; max-height: 140px; }
+/* Die Kurzschreibweise „font" schaltet Ligaturen wieder ein – hier muss „<<" als zwei Zeichen erscheinen, nicht als „≪" */
+.ed-vs, .ed-vs * { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+/* Auf Touch-Geräten größere Ziele zum Antippen */
+@media (pointer: coarse) {
+  .ed-vs-item { padding: 7px 10px; }
+  .ed-vs-frage { width: 28px; height: 28px; line-height: 26px; font-size: 13px; }
+}
 
 /* 7. Labor ----------------------------------------------- */
 .lab { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
