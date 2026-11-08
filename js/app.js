@@ -103,7 +103,7 @@
       if (item.sep) { nav.appendChild(h('div', { class: 'nav-sep' })); continue; }
       const isActive = active === item.route || (item.route === 'tageslektion' && active === 'lektion');
       nav.appendChild(h('a', { href: '#/' + item.route, class: isActive ? 'active' : '', 'aria-current': isActive ? 'page' : null },
-        h('span', { class: 'nav-ico', 'aria-hidden': 'true' }, item.ico), item.label));
+        h('span', { class: 'nav-ico', 'aria-hidden': 'true' }, item.ico), CA.sprache.t(item.route)));
     }
   }
 
@@ -123,6 +123,14 @@
     side.appendChild(h('div', null, h('span', { class: 'lvl-name' }, 'Level ' + lv.level.nr + ' · ' + lv.level.name)));
     side.appendChild(h('div', { style: 'margin:8px 0 4px' }, CA.ui.bar(lv.progress, true)));
     side.appendChild(h('div', { class: 'tiny' }, lv.next ? (lv.next.ab - xp) + ' XP bis „' + lv.next.name + '"' : 'Höchstes Level erreicht'));
+
+    // Sprachknopf: zeigt die Sprache, zu der man wechseln kann
+    const knopf = document.getElementById('sprachBtn');
+    knopf.textContent = CA.sprache.t('knopf');
+    knopf.title = CA.sprache.t('knopfTitel');
+    knopf.setAttribute('aria-label', CA.sprache.t('knopfTitel'));
+    knopf.onclick = CA.sprache.wechseln;
+    document.documentElement.lang = CA.sprache.aktuell();
   }
 
   function renderBanners() {
@@ -162,7 +170,7 @@
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
     const crumb = NAV.find((n) => n.route === route);
-    const seite = crumb ? crumb.label : route === 'lektion' ? 'Tageslektion' : '';
+    const seite = crumb ? CA.sprache.t(crumb.route) : route === 'lektion' ? CA.sprache.t('tageslektion') : '';
     document.getElementById('crumb').innerHTML = '<b>' + esc(seite) + '</b>';
     document.title = (seite ? seite + ' · ' : '') + CA.marke.name;
     try {

@@ -129,6 +129,7 @@ code, pre, textarea, .code-pre, .editor, .quiz-opt code, .kbd { font-variant-lig
 .crumb { color: var(--text-3); font-size: 13px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crumb b { color: var(--text-2); font-weight: 500; }
 .top-xp { font-size: 13px; color: var(--text-2); display: flex; gap: 10px; align-items: center; }
+.sprach-btn { min-width: 44px; font-weight: 600; letter-spacing: .5px; }
 .banner-area:empty { display: none; }
 .banner-area { padding: 12px 32px 0; }
 

@@ -23,6 +23,7 @@
         herausforderung: false,
         autoVorschau: true,
         vorschlaege: true,    // Vorschläge beim Tippen im Editor
+        sprache: 'de',        // Sprache der Oberfläche: 'de' oder 'en'
         schriftgroesse: 14,
         track: 'web',         // aktiver Lernbereich: 'web', 'python', 'sql' oder 'cpp'
       },
