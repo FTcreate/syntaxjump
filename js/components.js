@@ -3,6 +3,7 @@
 (function () {
   const CA = (globalThis.CA = globalThis.CA || {});
   const { h, md, inline, esc, diffLines } = CA.util;
+  const t = (s, w) => CA.sprache.t(s, w);
   const C = {};
 
   // Hervorgehobenen HTML-Text in Zeilen teilen, ohne <span>-Tags zu zerreißen
@@ -40,7 +41,7 @@
   C.simpleCode = function (code, lang, title) {
     return h('div', { class: 'code-box' },
       h('div', { class: 'code-head' }, h('span', { class: 'code-title' }, title || ''), h('span', { class: 'code-lang' }, lang),
-        h('button', { class: 'btn btn-xs', type: 'button', onclick: async () => { const ok = await CA.util.copyText(code); CA.app.toast(ok ? 'Code kopiert.' : 'Kopieren nicht möglich.', ok ? '' : 'err'); } }, 'Kopieren')),
+        h('button', { class: 'btn btn-xs', type: 'button', onclick: async () => { const ok = await CA.util.copyText(code); CA.app.toast(ok ? t('Code kopiert.') : t('Kopieren nicht möglich.'), ok ? '' : 'err'); } }, t('Kopieren'))),
       C.codeLines(code, lang));
   };
 
@@ -75,11 +76,11 @@
       lines.forEach((l, i) => {
         const nr = i + 1;
         const expl = zeilen[nr];
-        const line = h('div', { class: 'code-line' + (expl ? ' has-expl' : ''), title: expl ? 'Klicken für Erklärung' : null },
+        const line = h('div', { class: 'code-line' + (expl ? ' has-expl' : ''), title: expl ? t('Klicken für Erklärung') : null },
           h('span', { class: 'ln' }, nr), h('span', { class: 'lc', html: l || ' ' }));
         pre.appendChild(line);
         if (expl) {
-          const box = h('div', { class: 'note note-accent line-expl' + (showAll ? '' : ' hidden'), html: '<div class="note-title">Zeile ' + nr + '</div>' + md(expl) });
+          const box = h('div', { class: 'note note-accent line-expl' + (showAll ? '' : ' hidden'), html: '<div class="note-title">' + esc(t('Zeile {nr}', { nr })) + '</div>' + md(expl) });
           line.addEventListener('click', () => { box.classList.toggle('hidden'); line.classList.toggle('sel', !box.classList.contains('hidden')); });
           if (showAll) line.classList.add('sel');
           pre.appendChild(box);
@@ -89,28 +90,28 @@
     }
 
     const btn = (label, fn, cond) => (cond === false ? null : h('button', { class: 'btn btn-xs', type: 'button', onclick: fn }, label));
-    const explBtn = btn('Erklärung anzeigen', () => {
+    const explBtn = btn(t('Erklärung anzeigen'), () => {
       showAll = !showAll; mode = 'code'; panel.classList.add('hidden');
-      explBtn.textContent = showAll ? 'Erklärung ausblenden' : 'Erklärung anzeigen';
+      explBtn.textContent = showAll ? t('Erklärung ausblenden') : t('Erklärung anzeigen');
       renderCode();
     }, hasExpl);
-    const diffBtn = btn('Unterschied ansehen', () => {
-      if (mode === 'diff') { mode = 'code'; renderCode(); diffBtn.textContent = 'Unterschied ansehen'; panel.classList.add('hidden'); return; }
+    const diffBtn = btn(t('Unterschied ansehen'), () => {
+      if (mode === 'diff') { mode = 'code'; renderCode(); diffBtn.textContent = t('Unterschied ansehen'); panel.classList.add('hidden'); return; }
       mode = 'diff';
-      diffBtn.textContent = 'Original zeigen';
+      diffBtn.textContent = t('Original zeigen');
       body.innerHTML = '';
       body.appendChild(diffView(ex.code, ex.variante.code, lang));
-      panel.innerHTML = '<div class="note-title" style="color:var(--accent-2)">' + esc(ex.variante.titel || 'Veränderte Version') + '</div>' + md(ex.variante.erklaerung) +
-        '<p class="tiny">Grün = hinzugefügt, rot durchgestrichen = entfernt.</p>';
+      panel.innerHTML = '<div class="note-title" style="color:var(--accent-2)">' + esc(ex.variante.titel || t('Veränderte Version')) + '</div>' + md(ex.variante.erklaerung) +
+        '<p class="tiny">' + esc(t('Grün = hinzugefügt, rot durchgestrichen = entfernt.')) + '</p>';
       panel.classList.remove('hidden');
     }, !!ex.variante);
-    const errBtn = btn('Typische Fehler', () => {
+    const errBtn = btn(t('Typische Fehler'), () => {
       if (!panel.classList.contains('hidden') && mode === 'fehler') { panel.classList.add('hidden'); mode = 'code'; return; }
       mode = 'fehler';
       panel.innerHTML = '';
       ex.fehler.forEach((f) => {
         panel.appendChild(h('div', { class: 'note note-err' }, h('div', { class: 'note-title' }, f.titel), h('div', { html: md(f.erklaerung) }),
-          f.code ? C.simpleCode(f.code, lang, 'So sieht der Fehler aus') : null));
+          f.code ? C.simpleCode(f.code, lang, t('So sieht der Fehler aus')) : null));
       });
       panel.classList.remove('hidden');
     }, !!(ex.fehler && ex.fehler.length));
@@ -118,14 +119,14 @@
     const files = ex.labor || (lang === 'py' ? { py: ex.code } : lang === 'sql' ? { sql: ex.code } : lang === 'cpp' ? { cpp: ex.code } : lang === 'css' ? { html: ex.html || '', css: ex.code } : lang === 'js' ? { html: ex.html || '', js: ex.code } : { html: ex.code, css: ex.css || '' });
     const box = h('div', { class: 'code-box' },
       h('div', { class: 'code-head' },
-        h('span', { class: 'code-title' }, ex.titel || 'Beispiel'),
+        h('span', { class: 'code-title' }, ex.titel || t('Beispiel')),
         h('span', { class: 'code-lang' }, lang),
-        btn('Kopieren', async () => { const ok = await CA.util.copyText(ex.code); CA.app.toast(ok ? 'Code kopiert.' : 'Kopieren nicht möglich – markiere den Code und nutze Strg+C.', ok ? '' : 'err'); }),
+        btn(t('Kopieren'), async () => { const ok = await CA.util.copyText(ex.code); CA.app.toast(ok ? t('Code kopiert.') : t('Kopieren nicht möglich – markiere den Code und nutze Strg+C.'), ok ? '' : 'err'); }),
         explBtn, diffBtn, errBtn,
-        btn('Im Labor verändern', () => CA.app.openInLab(files, ex.titel, { datenbank: ex.datenbank || ctx.datenbank })),
-        btn('Merken', () => CA.app.saveKnowledge({ typ: 'code', titel: ex.titel || 'Code-Beispiel', inhalt: ctx.quelle ? 'Aus ' + ctx.quelle : '', code: ex.code, sprache: lang, tags: ctx.tags || [] }))),
+        btn(t('Im Labor verändern'), () => CA.app.openInLab(files, ex.titel, { datenbank: ex.datenbank || ctx.datenbank })),
+        btn(t('Merken'), () => CA.app.saveKnowledge({ typ: 'code', titel: ex.titel || t('Code-Beispiel'), inhalt: ctx.quelle ? t('Aus {q}', { q: ctx.quelle }) : '', code: ex.code, sprache: lang, tags: ctx.tags || [] }))),
       body, panel);
-    if (hasExpl) box.appendChild(h('div', { class: 'tiny', style: 'padding:0 14px 10px' }, 'Tipp: Zeilennummern in Türkis haben eine Erklärung – einfach auf die Zeile klicken.'));
+    if (hasExpl) box.appendChild(h('div', { class: 'tiny', style: 'padding:0 14px 10px' }, t('Tipp: Zeilennummern in Türkis haben eine Erklärung – einfach auf die Zeile klicken.')));
     renderCode();
     return box;
   };
@@ -138,10 +139,10 @@
     const a = lesson.aufgabe;
     const wrap = h('div', { class: 'help-steps' });
     const steps = [
-      { titel: 'Hilfe 1 – Denkanstoß', sub: 'Ein kleiner Hinweis ohne Code', inhalt: a.hilfen[0] },
-      { titel: 'Hilfe 2 – Technischer Hinweis', sub: 'Welche Technik hilft?', inhalt: a.hilfen[1] },
-      { titel: 'Hilfe 3 – Code-Skelett', sub: 'Lückentext zum Ergänzen', inhalt: a.hilfen[2] },
-      { titel: 'Hilfe 4 – Vergleichbares Beispiel', sub: 'Ähnliches Problem, erklärt', inhalt: a.hilfen[3] },
+      { titel: t('Hilfe 1 – Denkanstoß'), sub: t('Ein kleiner Hinweis ohne Code'), inhalt: a.hilfen[0] },
+      { titel: t('Hilfe 2 – Technischer Hinweis'), sub: t('Welche Technik hilft?'), inhalt: a.hilfen[1] },
+      { titel: t('Hilfe 3 – Code-Skelett'), sub: t('Lückentext zum Ergänzen'), inhalt: a.hilfen[2] },
+      { titel: t('Hilfe 4 – Vergleichbares Beispiel'), sub: t('Ähnliches Problem, erklärt'), inhalt: a.hilfen[3] },
     ];
 
     function render() {
@@ -153,10 +154,10 @@
         const gesperrtDurchModus = challenge && i >= 2 && ls.checkVersuche < 1;
         const step = h('div', { class: 'help-step' + (!offen && !verfuegbar ? ' locked' : '') });
         const head = h('div', { class: 'help-step-head' }, h('div', { class: 'hs-title' }, s.titel, h('small', null, s.sub)));
-        if (offen) head.appendChild(h('span', { class: 'chip chip-help' }, 'geöffnet'));
-        else if (!verfuegbar) head.appendChild(h('span', { class: 'tiny' }, 'erst Hilfe ' + i + ' öffnen'));
-        else if (gesperrtDurchModus) head.appendChild(h('span', { class: 'tiny' }, 'Herausforderungsmodus: erst einmal „Lösung prüfen"'));
-        else head.appendChild(h('button', { class: 'btn btn-s', type: 'button', onclick: () => open(i + 1) }, 'Öffnen'));
+        if (offen) head.appendChild(h('span', { class: 'chip chip-help' }, t('geöffnet')));
+        else if (!verfuegbar) head.appendChild(h('span', { class: 'tiny' }, t('erst Hilfe {i} öffnen', { i })));
+        else if (gesperrtDurchModus) head.appendChild(h('span', { class: 'tiny' }, t('Herausforderungsmodus: erst einmal „Lösung prüfen"')));
+        else head.appendChild(h('button', { class: 'btn btn-s', type: 'button', onclick: () => open(i + 1) }, t('Öffnen')));
         step.appendChild(head);
         if (offen) {
           const c = s.inhalt;
@@ -164,7 +165,7 @@
           if (typeof c === 'string') body.innerHTML = md(c);
           else {
             body.appendChild(h('div', { html: md(c.text) }));
-            if (c.code) body.appendChild(C.simpleCode(c.code, c.sprache || CA.inhalt.sprache(lesson), i === 2 ? 'Skelett – ergänze die Lücken (___)' : 'Vergleichbares Beispiel'));
+            if (c.code) body.appendChild(C.simpleCode(c.code, c.sprache || CA.inhalt.sprache(lesson), i === 2 ? t('Skelett – ergänze die Lücken (___)') : t('Vergleichbares Beispiel')));
             if (c.erklaerung) body.appendChild(h('div', { html: md(c.erklaerung) }));
           }
           step.appendChild(body);
@@ -174,41 +175,41 @@
 
       // Musterlösung
       const sol = h('div', { class: 'help-step' });
-      const solHead = h('div', { class: 'help-step-head' }, h('div', { class: 'hs-title' }, 'Musterlösung', h('small', null, 'Nur auf ausdrücklichen Wunsch')));
+      const solHead = h('div', { class: 'help-step-head' }, h('div', { class: 'hs-title' }, t('Musterlösung'), h('small', null, t('Nur auf ausdrücklichen Wunsch'))));
       sol.appendChild(solHead);
       if (ls.loesung) {
-        solHead.appendChild(h('span', { class: 'chip chip-sol' }, 'angesehen'));
+        solHead.appendChild(h('span', { class: 'chip chip-sol' }, t('angesehen')));
         const body = h('div', { class: 'help-step-body' });
         const L = a.loesung;
-        if (L.py) body.appendChild(C.simpleCode(L.py, 'py', 'Lösung: Python'));
-        if (L.sql) body.appendChild(C.simpleCode(L.sql, 'sql', 'Lösung: SQL'));
-        if (L.cpp) body.appendChild(C.simpleCode(L.cpp, 'cpp', 'Lösung: C++'));
-        if (L.html) body.appendChild(C.simpleCode(L.html, 'html', 'Lösung: HTML'));
-        if (L.css) body.appendChild(C.simpleCode(L.css, 'css', 'Lösung: CSS'));
-        if (L.js) body.appendChild(C.simpleCode(L.js, 'js', 'Lösung: JavaScript'));
-        body.appendChild(h('div', { class: 'note note-info', html: '<div class="note-title">Warum funktioniert das?</div>' + md(L.erklaerung) }));
+        if (L.py) body.appendChild(C.simpleCode(L.py, 'py', t('Lösung: Python')));
+        if (L.sql) body.appendChild(C.simpleCode(L.sql, 'sql', t('Lösung: SQL')));
+        if (L.cpp) body.appendChild(C.simpleCode(L.cpp, 'cpp', t('Lösung: C++')));
+        if (L.html) body.appendChild(C.simpleCode(L.html, 'html', t('Lösung: HTML')));
+        if (L.css) body.appendChild(C.simpleCode(L.css, 'css', t('Lösung: CSS')));
+        if (L.js) body.appendChild(C.simpleCode(L.js, 'js', t('Lösung: JavaScript')));
+        body.appendChild(h('div', { class: 'note note-info', html: '<div class="note-title">' + esc(t('Warum funktioniert das?')) + '</div>' + md(L.erklaerung) }));
         const mine = store.state.labor['lektion:' + lesson.id];
         if (mine) {
           const cmpBox = h('div');
           body.appendChild(h('button', { class: 'btn btn-s', type: 'button', onclick: () => {
             cmpBox.innerHTML = '';
             const lang = L.py ? 'py' : L.sql ? 'sql' : L.cpp ? 'cpp' : L.html ? 'html' : 'css';
-            cmpBox.appendChild(h('div', { class: 'code-box' }, h('div', { class: 'code-head' }, h('span', { class: 'code-title' }, 'Dein Code (rot) → Musterlösung (grün), ' + lang.toUpperCase())), diffView(mine.files[lang] || '', L[lang] || '', lang)));
-          } }, 'Mit meinem Code vergleichen'));
+            cmpBox.appendChild(h('div', { class: 'code-box' }, h('div', { class: 'code-head' }, h('span', { class: 'code-title' }, t('Dein Code (rot) → Musterlösung (grün), {sprache}', { sprache: lang.toUpperCase() }))), diffView(mine.files[lang] || '', L[lang] || '', lang)));
+          } }, t('Mit meinem Code vergleichen')));
           body.appendChild(cmpBox);
         }
         sol.appendChild(body);
       } else {
         solHead.appendChild(h('button', { class: 'btn btn-s btn-ghost', type: 'button', onclick: () => {
-          if (!confirm('Musterlösung wirklich anzeigen?\n\nTipp: Öffne vorher die nächste Hilfestufe oder prüfe deinen Code noch einmal. Die Lektion zählt trotzdem als Fortschritt – nur dein Lernstand wird als „mit Lösung" vermerkt.')) return;
+          if (!confirm(t('Musterlösung wirklich anzeigen?\n\nTipp: Öffne vorher die nächste Hilfestufe oder prüfe deinen Code noch einmal. Die Lektion zählt trotzdem als Fortschritt – nur dein Lernstand wird als „mit Lösung" vermerkt.'))) return;
           ls.loesung = true;
           store.save();
           render();
           opts.onChange && opts.onChange();
-        } }, 'Lösung zeigen'));
+        } }, t('Lösung zeigen')));
       }
       wrap.appendChild(sol);
-      wrap.appendChild(h('p', { class: 'tiny', style: 'margin:4px 0 0' }, 'Hilfe zu nutzen kostet keine XP. Sie hilft nur dabei, deinen Lernstand ehrlich einzuschätzen.'));
+      wrap.appendChild(h('p', { class: 'tiny', style: 'margin:4px 0 0' }, t('Hilfe zu nutzen kostet keine XP. Sie hilft nur dabei, deinen Lernstand ehrlich einzuschätzen.')));
     }
 
     function open(level) {
@@ -229,7 +230,7 @@
     items.forEach((label, i) => {
       const r = results && results[i];
       const li = h('li', { class: r ? (r.ok ? 'pass' : 'fail') : '', html: inline(label) });
-      if (r) li.setAttribute('aria-label', (r.ok ? 'erfüllt: ' : 'offen: ') + li.textContent);
+      if (r) li.setAttribute('aria-label', (r.ok ? t('erfüllt: ') : t('offen: ')) + li.textContent);
       if (r && !r.ok && r.tipp) li.appendChild(h('div', { class: 'tiny' }, r.tipp));
       ul.appendChild(li);
     });
@@ -260,7 +261,7 @@
         ls.quiz[qi] = answer;
         if (!ls.gestartet) ls.gestartet = Date.now();
         if (punkte < 1) CA.game.addReview(store.state, lesson.id, qi);
-        if (punkte > 0) CA.app.award('quiz:' + lesson.id + ':' + qi, Math.round(CA.game.XP.QUIZ * punkte), 'Wissenstest ' + CA.inhalt.name(lesson));
+        if (punkte > 0) CA.app.award('quiz:' + lesson.id + ':' + qi, Math.round(CA.game.XP.QUIZ * punkte), 'Wissenstest ' + CA.inhalt.name(lesson, true));
       }
       store.save();
       CA.app.checkAchievements();
@@ -270,7 +271,7 @@
 
     function render() {
       el.innerHTML = '';
-      el.appendChild(h('div', { class: 'quiz-type' }, (q.art || TYP_LABEL[q.typ]) + (review ? ' · aus ' + CA.inhalt.name(lesson) : '')));
+      el.appendChild(h('div', { class: 'quiz-type' }, (q.art || t(TYP_LABEL[q.typ])) + (review ? t(' · aus {name}', { name: CA.inhalt.name(lesson) }) : '')));
       el.appendChild(h('div', { html: md(q.frage) }));
       const qLang = q.sprache || (lesson.track && lesson.track !== 'web' ? CA.inhalt.sprache(lesson) : 'html');
       if (q.code) el.appendChild(C.simpleCode(q.code, qLang));
@@ -292,38 +293,38 @@
           return b;
         });
         el.appendChild(opts2);
-        const checkBtn = h('button', { class: 'btn btn-s', type: 'button', disabled: true, onclick: () => record(chosen, chosen === q.richtig ? 1 : 0) }, 'Antwort prüfen');
+        const checkBtn = h('button', { class: 'btn btn-s', type: 'button', disabled: true, onclick: () => record(chosen, chosen === q.richtig ? 1 : 0) }, t('Antwort prüfen'));
         if (!answer) el.appendChild(checkBtn);
         else feedback(answer.punkte >= 1, q.erklaerung, answer.punkte < 1 && q.warumFalsch && q.warumFalsch[answer.wert]);
       }
 
       if (q.typ === 'text') {
-        const ta = h('textarea', { placeholder: 'Antworte in eigenen Worten …', disabled: !!answer }, answer ? answer.wert : '');
+        const ta = h('textarea', { placeholder: t('Antworte in eigenen Worten …'), disabled: !!answer }, answer ? answer.wert : '');
         el.appendChild(ta);
         if (!answer || answer.punkte == null) {
           const sub = h('button', { class: 'btn btn-s', type: 'button', style: 'margin-top:8px', onclick: () => {
-            if (ta.value.trim().length < 10) { CA.app.toast('Schreib ruhig ein, zwei Sätze – es gibt kein falsches Formulieren.', 'err'); return; }
+            if (ta.value.trim().length < 10) { CA.app.toast(t('Schreib ruhig ein, zwei Sätze – es gibt kein falsches Formulieren.'), 'err'); return; }
             showModel(ta.value.trim());
-          } }, 'Antwort abgeben');
+          } }, t('Antwort abgeben'));
           el.appendChild(sub);
         } else {
-          el.appendChild(h('div', { class: 'note note-info', html: '<div class="note-title">Musterantwort</div>' + md(q.muster) }));
-          el.appendChild(h('div', { class: 'tiny' }, 'Deine Selbsteinschätzung: ' + (answer.punkte >= 1 ? 'Hatte ich' : answer.punkte > 0 ? 'Teilweise' : 'Noch nicht')));
+          el.appendChild(h('div', { class: 'note note-info', html: '<div class="note-title">' + esc(t('Musterantwort')) + '</div>' + md(q.muster) }));
+          el.appendChild(h('div', { class: 'tiny' }, t('Deine Selbsteinschätzung: ') + t(answer.punkte >= 1 ? t('Hatte ich') : answer.punkte > 0 ? t('Teilweise') : t('Noch nicht'))));
         }
       }
 
       if (q.typ === 'code') {
-        const ta = h('textarea', { class: 'mono', placeholder: 'Code hier eingeben …', disabled: !!answer, rows: 3 }, answer ? answer.wert : '');
+        const ta = h('textarea', { class: 'mono', placeholder: t('Code hier eingeben …'), disabled: !!answer, rows: 3 }, answer ? answer.wert : '');
         el.appendChild(ta);
         if (!answer) {
           el.appendChild(h('button', { class: 'btn btn-s', type: 'button', style: 'margin-top:8px', onclick: () => {
             const v = ta.value;
             const ok = q.pruefen.every((p) => new RegExp(p, 'i').test(v));
             record(v, ok ? 1 : 0);
-          } }, 'Prüfen'));
+          } }, t('Prüfen')));
         } else {
           feedback(answer.punkte >= 1, q.erklaerung, answer.punkte < 1 ? q.tipp : null);
-          el.appendChild(C.simpleCode(q.muster, qLang, 'Mögliche Lösung'));
+          el.appendChild(C.simpleCode(q.muster, qLang, t('Mögliche Lösung')));
         }
       }
     }
@@ -332,17 +333,17 @@
       // Musterantwort zeigen, dann selbst einschätzen
       el.querySelectorAll('button').forEach((b) => b.remove());
       el.querySelector('textarea').disabled = true;
-      el.appendChild(h('div', { class: 'note note-info', html: '<div class="note-title">Musterantwort – vergleiche mit deiner</div>' + md(q.muster) }));
-      el.appendChild(h('div', { class: 'small muted', style: 'margin-bottom:6px' }, 'Wie gut passt deine Antwort? Sei ehrlich – das steuert nur deine Wiederholungen.'));
+      el.appendChild(h('div', { class: 'note note-info', html: '<div class="note-title">' + esc(t('Musterantwort – vergleiche mit deiner')) + '</div>' + md(q.muster) }));
+      el.appendChild(h('div', { class: 'small muted', style: 'margin-bottom:6px' }, t('Wie gut passt deine Antwort? Sei ehrlich – das steuert nur deine Wiederholungen.')));
       el.appendChild(h('div', { class: 'row' },
-        h('button', { class: 'btn btn-s', type: 'button', onclick: () => record(wert, 1) }, 'Hatte ich'),
-        h('button', { class: 'btn btn-s', type: 'button', onclick: () => record(wert, 0.5) }, 'Teilweise'),
-        h('button', { class: 'btn btn-s', type: 'button', onclick: () => record(wert, 0) }, 'Noch nicht')));
+        h('button', { class: 'btn btn-s', type: 'button', onclick: () => record(wert, 1) }, t('Hatte ich')),
+        h('button', { class: 'btn btn-s', type: 'button', onclick: () => record(wert, 0.5) }, t('Teilweise')),
+        h('button', { class: 'btn btn-s', type: 'button', onclick: () => record(wert, 0) }, t('Noch nicht'))));
     }
 
     function feedback(ok, erklaerung, extra) {
       el.appendChild(h('div', { class: 'note ' + (ok ? 'note-ok' : 'note-err'),
-        html: '<div class="note-title">' + (ok ? 'Richtig.' : 'Nicht ganz.') + '</div>' + (extra ? md(extra) : '') + md(erklaerung) }));
+        html: '<div class="note-title">' + esc(ok ? t('Richtig.') : t('Nicht ganz.')) + '</div>' + (extra ? md(extra) : '') + md(erklaerung) }));
     }
 
     render();
@@ -350,13 +351,13 @@
   };
 
   C.statusChip = function (ls, lesson) {
-    if (lesson && !lesson.voll) return h('span', { class: 'chip chip-plan' }, 'geplant');
+    if (lesson && !lesson.voll) return h('span', { class: 'chip chip-plan' }, t('geplant'));
     if (!ls || !ls.abgeschlossen) {
-      if (ls && ls.gestartet) return h('span', { class: 'chip chip-accent' }, 'begonnen');
-      return h('span', { class: 'chip' }, 'offen');
+      if (ls && ls.gestartet) return h('span', { class: 'chip chip-accent' }, t('begonnen'));
+      return h('span', { class: 'chip' }, t('offen'));
     }
     const cls = { selbststaendig: 'chip-ok', mit_hilfe: 'chip-help', mit_loesung: 'chip-sol' }[ls.status] || 'chip-ok';
-    return h('span', { class: 'chip ' + cls }, '✓ ' + CA.game.STATUS_TEXT[ls.status]);
+    return h('span', { class: 'chip ' + cls }, '✓ ' + t(CA.game.STATUS_TEXT[ls.status]));
   };
 
   C.bar = function (frac, thin) {
@@ -365,17 +366,17 @@
   };
 
   C.note = function (typ, titel, text) {
-    return h('div', { class: 'note note-' + typ, html: (titel ? '<div class="note-title">' + esc(titel) + '</div>' : '') + md(text) });
+    return h('div', { class: 'note note-' + typ, html: (titel ? '<div class="note-title">' + esc(t(titel)) + '</div>' : '') + md(t(text)) });
   };
 
   // Umschalter zwischen den Lernbereichen (Web / Python)
   C.trackSwitch = function () {
     const s = CA.app.store.state;
     const aktiv = s.einstellungen.track || 'web';
-    return h('div', { class: 'row', role: 'group', 'aria-label': 'Lernbereich wählen' },
-      h('span', { class: 'small muted' }, 'Lernbereich:'),
-      CA.inhalt.TRACKS.map((t) => h('button', { class: 'chip' + (t.id === aktiv ? ' on' : ''), type: 'button', 'aria-pressed': t.id === aktiv ? 'true' : 'false',
-        onclick: () => { s.einstellungen.track = t.id; CA.app.store.save(); CA.app.render(); } }, t.lang)));
+    return h('div', { class: 'row', role: 'group', 'aria-label': t('Lernbereich wählen') },
+      h('span', { class: 'small muted' }, t('Lernbereich:')),
+      CA.inhalt.TRACKS.map((tr) => h('button', { class: 'chip' + (tr.id === aktiv ? ' on' : ''), type: 'button', 'aria-pressed': tr.id === aktiv ? 'true' : 'false',
+        onclick: () => { s.einstellungen.track = tr.id; CA.app.store.save(); CA.app.render(); } }, t(tr.lang))));
   };
 
   CA.ui = C;

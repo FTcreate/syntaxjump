@@ -205,6 +205,8 @@
   //   pySrc     { muster, min, nicht }        – Quelltext enthält Muster (mindestens min-mal)
   //   pyAusgabe { eingabe, erwartet, nicht }  – Ausgabe passt zum regulären Ausdruck
   //   pyTest    { eingabe, test }             – Python-Code (z. B. assert) läuft nach dem Programm fehlerfrei
+  // Prüfmeldungen gleich in der eingestellten Sprache erzeugen
+  const tx = (s) => (s && CA.sprache ? CA.sprache.t(s) : s);
   async function pruefen(checks, code, opts) {
     opts = opts || {};
     const cache = new Map();
@@ -223,7 +225,7 @@
           ok = c.nicht ? n === 0 : n >= (c.min || 1);
         } else if (c.typ === 'pyAusgabe') {
           const r = await lauf(c.eingabe || '', '');
-          if (r.fehler) detail = r.fehler.typ + ': ' + r.fehler.meldung;
+          if (r.fehler) detail = tx(r.fehler.typ) + ': ' + tx(r.fehler.meldung);
           else {
             const hit = new RegExp(c.erwartet, 'im').test(r.ausgabe);
             ok = c.nicht ? !hit : hit;
@@ -232,13 +234,13 @@
         } else if (c.typ === 'pyTest') {
           const r = await lauf(c.eingabe || '', c.test);
           ok = !r.fehler;
-          if (r.fehler) detail = r.fehler.typ === 'AssertionError' ? (r.fehler.meldung || 'Ergebnis stimmt noch nicht.') : r.fehler.typ + ': ' + r.fehler.meldung;
+          if (r.fehler) detail = r.fehler.typ === 'AssertionError' ? (r.fehler.meldung || 'Ergebnis stimmt noch nicht.') : tx(r.fehler.typ) + ': ' + tx(r.fehler.meldung);
         }
       } catch (e) {
         ok = false;
         detail = String(e && e.message || e);
       }
-      results.push({ label: c.label, ok, tipp: ok ? null : [c.tipp, detail].filter(Boolean).join(' – ') || null });
+      results.push({ label: c.label, ok, tipp: ok ? null : [c.tipp, tx(detail)].filter(Boolean).join(' – ') || null });
     }
     return results;
   }

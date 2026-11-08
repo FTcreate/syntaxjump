@@ -54,7 +54,8 @@
     projekt(id) { return speicher.projekte.find((p) => p.id === id) || null; },
     track(id) { return TRACKS.find((t) => t.id === (id || 'web')) || TRACKS[0]; },
     // Anzeigenamen: Web-Lektionen heißen "Lektion 3", Python-Lektionen "Python 3", SQL-Lektionen "SQL 3", C++-Lektionen "C++ 3"
-    name(l) { return (this.track(l.track).praefix || 'Lektion ') + l.nr; },
+    // deutsch = true: immer deutsch (für gespeicherte Texte wie XP-Gründe, die erst beim Anzeigen übersetzt werden)
+    name(l, deutsch) { const p = this.track(l.track).praefix; return p ? p + l.nr : deutsch || !CA.sprache ? 'Lektion ' + l.nr : CA.sprache.t('Lektion {nr}', { nr: l.nr }); },
     phaseName(p) { const t = p && this.track(p.track); return p ? (t.praefix ? t.titel + ' · Phase ' : 'Phase ') + (p.anzeige || p.nr) : ''; },
     // Standardsprache für Code ohne eigene Angabe (Web: HTML in Phase 1, sonst CSS)
     sprache(l) { return l.track && l.track !== 'web' ? this.track(l.track).sprache : l.phase === 1 ? 'html' : 'css'; },

@@ -83,12 +83,12 @@
 
   function formatDate(ts) {
     if (!ts) return '';
-    return new Date(ts).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return new Date(ts).toLocaleDateString(CA.sprache ? CA.sprache.locale() : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
   }
 
   function formatDateTime(ts) {
     if (!ts) return '';
-    return new Date(ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return new Date(ts).toLocaleString(CA.sprache ? CA.sprache.locale() : 'de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   }
 
   function uid() {

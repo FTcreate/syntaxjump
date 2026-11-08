@@ -4,6 +4,7 @@
 (function () {
   const CA = globalThis.CA;
   const { h, md, inline } = CA.util;
+  const t = (s, w) => CA.sprache.t(s, w);
 
   const BEISPIELE = [
     { name: 'Leere HTML-Seite', files: { html: '<!doctype html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <title>Meine Seite</title>\n</head>\n<body>\n  <h1>Hallo!</h1>\n</body>\n</html>', css: '', js: '' } },
@@ -40,7 +41,7 @@
   // Umschalter zwischen Web-, Python-, SQL- und C++-Labor
   function laborWechsel(aktiv) {
     return h('div', { class: 'row', style: 'margin-bottom:12px' },
-      h('a', { class: 'chip' + (aktiv === 'web' ? ' on' : ''), href: '#/labor' }, 'Web: HTML, CSS, JavaScript'),
+      h('a', { class: 'chip' + (aktiv === 'web' ? ' on' : ''), href: '#/labor' }, t('Web: HTML, CSS, JavaScript')),
       h('a', { class: 'chip' + (aktiv === 'python' ? ' on' : ''), href: '#/labor/python' }, 'Python'),
       h('a', { class: 'chip' + (aktiv === 'sql' ? ' on' : ''), href: '#/labor/sql' }, 'SQL'),
       h('a', { class: 'chip' + (aktiv === 'cpp' ? ' on' : ''), href: '#/labor/cpp' }, 'C++'));
@@ -62,8 +63,8 @@
     if (params[0] && art === 'web' && (!lesson || !lesson.voll)) return CA.views.notfound(main);
 
     if (!lesson) {
-      main.appendChild(h('div', { class: 'page-head' }, h('h1', null, istPython ? 'Python-Labor' : art === 'sql' ? 'SQL-Labor' : art === 'cpp' ? 'C++-Labor' : 'Code-Labor'),
-        h('p', null, LABOR_INFO[art])));
+      main.appendChild(h('div', { class: 'page-head' }, h('h1', null, t(istPython ? 'Python-Labor' : art === 'sql' ? 'SQL-Labor' : art === 'cpp' ? 'C++-Labor' : 'Code-Labor')),
+        h('p', null, t(LABOR_INFO[art]))));
       main.appendChild(laborWechsel(art));
       const host = h('div');
       main.appendChild(host);
@@ -77,21 +78,21 @@
       if (app.pendingLab) {
         const p = app.pendingLab;
         app.pendingLab = null;
-        lab.setFiles(Object.assign({ html: '', css: '', js: '', py: '', sql: '', cpp: '' }, p.files), 'Vor „' + p.name + '"');
+        lab.setFiles(Object.assign({ html: '', css: '', js: '', py: '', sql: '', cpp: '' }, p.files), t('Vor „{name}"', { name: t(p.name) }));
         if (p.datenbank) lab.setDatenbank(p.datenbank);
-        app.toast('„' + p.name + '" ins Labor geladen. Dein vorheriger Stand liegt unter „Versionen".');
+        app.toast(t('„{name}" ins Labor geladen. Dein vorheriger Stand liegt unter „Versionen".', { name: t(p.name) }));
       }
       main.appendChild(h('div', { class: 'row', style: 'margin-top:12px' },
         h('button', { class: 'btn btn-s', type: 'button', onclick: () => {
           const f = lab.getFiles();
-          const titel = prompt('Titel für diesen Eintrag in deiner Wissenssammlung:', 'Mein Code-Experiment');
+          const titel = prompt(t('Titel für diesen Eintrag in deiner Wissenssammlung:'), t('Mein Code-Experiment'));
           if (!titel) return;
-          if (istPython) app.saveKnowledge({ typ: 'loesung', titel, inhalt: 'Aus dem Python-Labor', code: f.py, sprache: 'py' });
-          else if (art === 'sql') app.saveKnowledge({ typ: 'loesung', titel, inhalt: 'Aus dem SQL-Labor', code: f.sql, sprache: 'sql' });
-          else if (art === 'cpp') app.saveKnowledge({ typ: 'loesung', titel, inhalt: 'Aus dem C++-Labor', code: f.cpp, sprache: 'cpp' });
-          else app.saveKnowledge({ typ: 'loesung', titel, inhalt: 'Aus dem Code-Labor', code: [f.html && '<!-- HTML -->\n' + f.html, f.css && '/* CSS */\n' + f.css, f.js && '// JavaScript\n' + f.js].filter(Boolean).join('\n\n'), sprache: 'html' });
-        } }, 'In Wissenssammlung speichern'),
-        h('span', { class: 'tiny' }, 'Tastatur: Strg+Enter = Ausführen · Tab = Einrücken · Esc, dann Tab = Editor verlassen')));
+          if (istPython) app.saveKnowledge({ typ: 'loesung', titel, inhalt: t('Aus dem Python-Labor'), code: f.py, sprache: 'py' });
+          else if (art === 'sql') app.saveKnowledge({ typ: 'loesung', titel, inhalt: t('Aus dem SQL-Labor'), code: f.sql, sprache: 'sql' });
+          else if (art === 'cpp') app.saveKnowledge({ typ: 'loesung', titel, inhalt: t('Aus dem C++-Labor'), code: f.cpp, sprache: 'cpp' });
+          else app.saveKnowledge({ typ: 'loesung', titel, inhalt: t('Aus dem Code-Labor'), code: [f.html && '<!-- HTML -->\n' + f.html, f.css && '/* CSS */\n' + f.css, f.js && '// JavaScript\n' + f.js].filter(Boolean).join('\n\n'), sprache: 'html' });
+        } }, t('In Wissenssammlung speichern')),
+        h('span', { class: 'tiny' }, t('Tastatur: Strg+Enter = Ausführen · Tab = Einrücken · Esc, dann Tab = Editor verlassen'))));
       return () => lab.destroy();
     }
 
@@ -104,7 +105,7 @@
     const istSql = (a.dateien || []).includes('sql');
     const istCpp = (a.dateien || []).includes('cpp');
     store.state.einstellungen.track = lesson.track;
-    document.getElementById('crumb').innerHTML = '<b>Code-Labor</b> · ' + name + ': ' + CA.util.esc(a.titel);
+    document.getElementById('crumb').innerHTML = '<b>' + CA.util.esc(t('Code-Labor')) + '</b> · ' + name + ': ' + CA.util.esc(a.titel);
     const page = h('div', { class: 'lab-page' });
     const panel = h('div', { class: 'card task-panel' });
     const labHost = h('div');
@@ -135,29 +136,29 @@
       doneBox.innerHTML = '';
       if (ls.checkBestanden || ls.loesung) {
         doneBox.appendChild(h('div', { class: 'row', style: 'margin-top:10px' },
-          h('a', { class: 'btn btn-primary', href: '#/lektion/' + lesson.id + '/test' }, 'Aufgabe abschließen → Wissenstest'),
+          h('a', { class: 'btn btn-primary', href: '#/lektion/' + lesson.id + '/test' }, t('Aufgabe abschließen → Wissenstest')),
           h('button', { class: 'btn btn-s', type: 'button', onclick: () => {
             const f = lab.getFiles();
-            app.saveKnowledge({ typ: 'loesung', titel: 'Meine Lösung: ' + a.titel, inhalt: name + ' – ' + lesson.titel,
+            app.saveKnowledge({ typ: 'loesung', titel: t('Meine Lösung') + ': ' + a.titel, inhalt: name + ' – ' + lesson.titel,
               code: istPy ? f.py : istSql ? f.sql : istCpp ? f.cpp : [f.html && f.html, f.css && '/* CSS */\n' + f.css].filter(Boolean).join('\n\n'), sprache: istPy ? 'py' : istSql ? 'sql' : istCpp ? 'cpp' : 'html', tags: [name] });
-          } }, 'Als beste Lösung merken')));
+          } }, t('Als beste Lösung merken'))));
       }
     }
 
     panel.append(
-      h('div', { class: 'eyebrow' }, name + ' · Aufgabe'),
+      h('div', { class: 'eyebrow' }, name + ' · ' + t('Aufgabe')),
       h('h2', null, a.titel),
       h('div', { class: 'small', html: md(a.text) }),
-      h('h4', null, 'Anforderungen'),
+      h('h4', null, t('Anforderungen')),
       h('ul', { class: 'small' }, a.anforderungen.map((r) => h('li', { html: inline(r) }))),
-      h('h4', null, 'Erlaubt'),
+      h('h4', null, t('Erlaubt')),
       h('ul', { class: 'small' }, a.erlaubt.map((r) => h('li', { html: inline(r) }))),
-      h('h4', null, 'Prüfkriterien'),
+      h('h4', null, t('Prüfkriterien')),
       checkHost,
       h('button', { class: 'btn btn-primary', type: 'button', style: 'margin-top:6px', onclick: async (e) => {
         const btn = e.currentTarget;
         btn.disabled = true;
-        btn.textContent = istPy || istCpp ? 'Prüfe (Programm läuft) …' : istSql ? 'Prüfe (Abfrage läuft) …' : 'Prüfe …';
+        btn.textContent = t(istPy || istCpp ? 'Prüfe (Programm läuft) …' : istSql ? 'Prüfe (Abfrage läuft) …' : 'Prüfe …');
         try {
           lab.run(true);
           const r = await CA.lessonTools.pruefen(lesson, lab.getFiles());
@@ -170,21 +171,21 @@
               : istSql
               ? 'Sehr gut! Schau dir die Ergebnistabelle noch einmal an: Passt jede Zeile zu deiner Bedingung? Danach geht es weiter zum Wissenstest.'
               : 'Sehr gut! Schau dir deine Vorschau noch einmal an: Sieht das Ergebnis so aus, wie du es erwartet hast? Danach geht es weiter zum Wissenstest.')
-            : CA.ui.note('warn', offen + ' Punkt(e) noch offen', 'Schau dir die offenen Punkte an und vergleiche sie mit deinem Code. Achte auch auf Fehler und Hinweise unter dem Editor. Wenn du festhängst: Die Hilfen unten verraten Schritt für Schritt mehr.'));
+            : CA.ui.note('warn', t('{n} Punkt(e) noch offen', { n: offen }), 'Schau dir die offenen Punkte an und vergleiche sie mit deinem Code. Achte auch auf Fehler und Hinweise unter dem Editor. Wenn du festhängst: Die Hilfen unten verraten Schritt für Schritt mehr.'));
           help.render();
           renderDone();
         } finally {
           btn.disabled = false;
-          btn.textContent = 'Lösung prüfen';
+          btn.textContent = t('Lösung prüfen');
         }
-      } }, 'Lösung prüfen'),
+      } }, t('Lösung prüfen')),
       resultNote,
       doneBox,
-      h('h4', { style: 'margin-top:18px' }, 'Hilfe'),
+      h('h4', { style: 'margin-top:18px' }, t('Hilfe')),
     );
     const help = CA.ui.helpSystem(lesson, { onChange: renderDone });
     panel.appendChild(help.el);
-    panel.appendChild(h('div', { style: 'margin-top:14px' }, h('a', { href: '#/lektion/' + lesson.id, class: 'small' }, '← Zurück zur Lektion')));
+    panel.appendChild(h('div', { style: 'margin-top:14px' }, h('a', { href: '#/lektion/' + lesson.id, class: 'small' }, t('← Zurück zur Lektion'))));
     renderDone();
     return () => lab.destroy();
   };

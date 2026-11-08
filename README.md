@@ -52,6 +52,7 @@ Insgesamt **65 vollständig ausgearbeitete Lektionen** mit über 300 Quizfragen 
 - **Jede Lektion hat sieben Teile:** Tagesziel, Erklärung (mit „Erkläre es mir anders"), interaktive Beispiele, Aufgabe, Hilfe, Wissenstest und Tagesabschluss.
 - **Hilfe in vier Stufen** – vom Denkanstoß bis zum vergleichbaren Beispiel. Die Musterlösung gibt es nur, wenn du sie ausdrücklich willst. Hilfe zu nutzen kostet keine Punkte.
 - **Vorschläge beim Tippen:** Der Editor schlägt passende Tags, Befehle und Vorlagen vor – mit Tab übernehmen. Danach springt Tab direkt an die nächste Stelle, etwa von der Bedingung eines `if` in die eingerückte nächste Zeile. Ein Klick auf das **?** neben jedem Vorschlag erklärt in einfachen Worten, was der Code tut, und zeigt, was genau eingefügt wird. Abschaltbar in den Einstellungen.
+- **Deutsch oder Englisch:** Der Knopf DE/EN oben rechts schaltet die ganze Oberfläche um – Menüs, Hilfen, Fehlermeldungen und die Erklärungen der Vorschläge. Die Lektionen selbst werden nach und nach übersetzt.
 - **Fehlermeldungen auf Deutsch.** Wenn Python, SQL oder der C++-Compiler einen Fehler melden, erklärt die App, was er bedeutet und wo du suchen solltest.
 - **Ehrlicher Fortschritt:** Die App unterscheidet „selbstständig gelöst", „mit Hilfe" und „mit Lösung" – und schlägt passende Wiederholungen vor.
 - **Motivation ohne Druck:** Level, Erfolge und Projekte mit Boss-Aufgaben. Pausen werden nie bestraft.

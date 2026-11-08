@@ -7,6 +7,7 @@
    „?" (oder Strg+Leertaste) zeigt eine Erklärung, was der Code tut, und eine Vorschau des Eingefügten.
    Nach dem Übernehmen springt Tab zur nächsten Stelle der Vorlage (z. B. von der Bedingung in die nächste Zeile). */
 (function () {
+  const t = (s, w) => (globalThis.CA && CA.sprache ? CA.sprache.t(s, w) : s);
   const CA = (globalThis.CA = globalThis.CA || {});
   // Python und C++ verwenden üblicherweise 4 Leerzeichen pro Ebene, HTML/CSS/JS hier 2
   const einrueckung = (lang) => (lang === 'py' || lang === 'cpp' ? '    ' : '  ');
@@ -27,7 +28,7 @@
     const pre = root.querySelector('.ed-hl');
     const code = pre.querySelector('code');
     const ta = root.querySelector('textarea');
-    ta.setAttribute('aria-label', opts.label || 'Code-Editor');
+    ta.setAttribute('aria-label', opts.label || t('Code-Editor'));
     ta.value = opts.value || '';
 
     // Vorschlagsliste
@@ -36,7 +37,7 @@
     liste.className = 'ed-vs hidden';
     liste.id = 'ed-vs-' + Math.random().toString(36).slice(2, 8);
     liste.setAttribute('role', 'listbox');
-    liste.setAttribute('aria-label', 'Vorschläge');
+    liste.setAttribute('aria-label', t('Vorschläge'));
     wrap.appendChild(liste);
     ta.setAttribute('aria-autocomplete', 'list');
     ta.setAttribute('aria-controls', liste.id);
@@ -76,14 +77,14 @@
         l.textContent = it.label;
         const info = document.createElement('span');
         info.className = 'ed-vs-info';
-        info.textContent = it.info || '';
+        info.textContent = t(it.info || '');
         const frage = document.createElement('button');
         frage.type = 'button';
         frage.tabIndex = -1;
         frage.className = 'ed-vs-frage' + (hilfeOffen && i === aktiv ? ' on' : '');
         frage.textContent = '?';
-        frage.title = 'Was macht das?';
-        frage.setAttribute('aria-label', 'Erklärung zu ' + it.label);
+        frage.title = t('Was macht das?');
+        frage.setAttribute('aria-label', t('Erklärung zu {name}', { name: it.label }));
         frage.setAttribute('aria-expanded', hilfeOffen && i === aktiv ? 'true' : 'false');
         frage.addEventListener('mousedown', (e) => {
           e.preventDefault();
@@ -102,7 +103,7 @@
       if (hilfeOffen) liste.appendChild(vsDetail(vs.items[aktiv]));
       const fuss = document.createElement('div');
       fuss.className = 'ed-vs-fuss';
-      fuss.textContent = 'Tab übernehmen · ↑↓ wählen · ? oder Strg+Leertaste erklärt · Esc schließen';
+      fuss.textContent = t('Tab übernehmen · ↑↓ wählen · ? oder Strg+Leertaste erklärt · Esc schließen');
       liste.appendChild(fuss);
       liste.classList.remove('hidden');
       ta.setAttribute('aria-activedescendant', liste.id + '-' + aktiv);
@@ -117,19 +118,19 @@
       kopf.textContent = it.label;
       const text = document.createElement('div');
       text.className = 'ed-vs-detail-text';
-      const erkl = it.erklaerung || it.info || 'Zu diesem Vorschlag gibt es noch keine Erklärung.';
+      const erkl = it.erklaerung || t(it.info) || t('Zu diesem Vorschlag gibt es noch keine Erklärung.');
       if (CA.util && CA.util.inline) text.innerHTML = CA.util.inline(erkl);
       else text.textContent = erkl;
       box.append(kopf, text);
       const vorschau = CA.vorschlaege.vorschau(it.einfuegen);
       if (vorschau.trim() !== it.label) {
-        const t = document.createElement('div');
-        t.className = 'ed-vs-detail-titel';
-        t.textContent = vorschau.includes('…') ? 'Wird eingefügt (… = hier tippst du weiter):' : 'Wird eingefügt:';
+        const titel = document.createElement('div');
+        titel.className = 'ed-vs-detail-titel';
+        titel.textContent = t(vorschau.includes('…') ? 'Wird eingefügt (… = hier tippst du weiter):' : 'Wird eingefügt:');
         const pre = document.createElement('pre');
         pre.className = 'ed-vs-detail-code';
         pre.textContent = vorschau;
-        box.append(t, pre);
+        box.append(titel, pre);
       }
       return box;
     }

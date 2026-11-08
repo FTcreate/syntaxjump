@@ -2,6 +2,11 @@
 
 ## Erledigt
 
+- **Englische Oberfläche, Phase 1** (09.11.2026)
+  - Der Knopf DE/EN schaltet die ganze Oberfläche um: alle Seiten, Knöpfe, Hilfen, Meldungen, Level, Erfolge, Linter- und Laufzeitfehler (Python, SQL, C++) und die 351 Erklärungen hinter dem „?" der Vorschläge.
+  - Technik: `CA.sprache.t()` mit dem deutschen Text als Schlüssel, Wörterbuch in `js/sprache-en.js`, Muster für zusammengesetzte Texte. 138 Node-Tests, davon 8 für die Sprache.
+  - Lerninhalte sind noch deutsch; auf Englisch zeigt jede Lektion „This lesson is currently only available in German".
+  - Offen: **Phase 2** Lernpfad-Gliederungen, Projekte, Fehlerwerkstatt; **Phase 3** die Lektionen je Bereich (Prüfungen, die deutsche Ausgaben erwarten, müssen dabei mit angepasst werden). Beispielcode im Labor (Kommentare, Texte) ebenfalls.
 - **Python-Bereich ist fertig eingebunden und getestet**
   - **Laufzeit:** Pyodide 0.27.7 (`js/python.js`) läuft in einem Web Worker innerhalb der Sandbox, mit Zeitlimit und Neustart.
   - **Python-Labor:**

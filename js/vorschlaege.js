@@ -295,16 +295,19 @@
   }
 
   // Erklärung für das „?" – aus js/vorschlaege-erklaerungen.js, für erzeugte Einträge aus einer Vorlage
+  // Auf Englisch kommen die Texte aus js/vorschlaege-erklaerungen-en.js (CA.vorschlaegeErklaerungenEN)
   function erklaerung(it) {
-    const E = CA.vorschlaegeErklaerungen || {};
+    const en = CA.sprache && CA.sprache.aktuell() === 'en';
+    const t = (s, w) => (CA.sprache ? CA.sprache.t(s, w) : s.replace(/\{(\w+)\}/g, (m, k) => w[k]));
+    const E = (en && CA.vorschlaegeErklaerungenEN) || CA.vorschlaegeErklaerungen || {};
     if (E[it.k]) return E[it.k];
     const teile = String(it.k || '').split(':');
-    if (teile[0] === 'html' && teile[1] === 'zu') return 'Schließt das zuletzt geöffnete `<' + teile[2] + '>`. Zu jedem öffnenden Tag gehört ein schließendes – sonst gerät der Aufbau der Seite durcheinander.';
-    if (teile[0] === 'css' && teile[1] === 'sel') return 'Eine CSS-Regel für alle `<' + teile[2] + '>`-Elemente der Seite. Zwischen die geschweiften Klammern schreibst du Eigenschaften, zum Beispiel `color: red;`.';
-    if (teile[0] === 'css' && teile[1] === 'wert') return 'Setzt `' + teile[2] + '` auf den Wert `' + teile.slice(3).join(':') + '`. ' + (E['css:prop:' + teile[2]] || '');
-    if (it.k === 'sql:db') return 'Ein Name aus der Beispieldatenbank – eine Tabelle oder eine Spalte. Mit „Datenbank ansehen" siehst du, was darin steht.';
-    if (it.k === 'eigen') return 'Ein Name aus deinem eigenen Code, zum Beispiel eine Variable oder Funktion, die du schon angelegt hast. Übernehmen spart Tipparbeit und verhindert Tippfehler.';
-    return it.info || '';
+    if (teile[0] === 'html' && teile[1] === 'zu') return t('Schließt das zuletzt geöffnete `<{tag}>`. Zu jedem öffnenden Tag gehört ein schließendes – sonst gerät der Aufbau der Seite durcheinander.', { tag: teile[2] });
+    if (teile[0] === 'css' && teile[1] === 'sel') return t('Eine CSS-Regel für alle `<{tag}>`-Elemente der Seite. Zwischen die geschweiften Klammern schreibst du Eigenschaften, zum Beispiel `color: red;`.', { tag: teile[2] });
+    if (teile[0] === 'css' && teile[1] === 'wert') return t('Setzt `{prop}` auf den Wert `{wert}`.', { prop: teile[2], wert: teile.slice(3).join(':') }) + ' ' + (E['css:prop:' + teile[2]] || '');
+    if (it.k === 'sql:db') return t('Ein Name aus der Beispieldatenbank – eine Tabelle oder eine Spalte. Mit „Datenbank ansehen" siehst du, was darin steht.');
+    if (it.k === 'eigen') return t('Ein Name aus deinem eigenen Code, zum Beispiel eine Variable oder Funktion, die du schon angelegt hast. Übernehmen spart Tipparbeit und verhindert Tippfehler.');
+    return it.info ? t(it.info) : '';
   }
 
   function finden(sprache, vorher, text, extra) {

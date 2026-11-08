@@ -41,6 +41,8 @@ Der Fortschritt liegt im `localStorage` des Browsers (Schlüssel `coding-akademi
 ├── js/
 │   ├── marke.js            NAME DER APP – zum Umbenennen nur hier ändern
 │   ├── util.js             Hilfsfunktionen (Escaping, Mini-Markdown, Diff, DOM-Helfer)
+│   ├── sprache.js          Sprache der Oberfläche (DE/EN): CA.sprache.t('deutscher Text')
+│   ├── sprache-en.js       Englisches Wörterbuch der Oberfläche (Schlüssel = deutscher Text)
 │   ├── store.js            Speicherung, Backup, Migration, Export/Import
 │   ├── game.js             XP, Level, Status, Erfolge, Lernstand-Analyse
 │   ├── content.js          Verzeichnis der Lerninhalte und Lernbereiche
@@ -53,6 +55,7 @@ Der Fortschritt liegt im `localStorage` des Browsers (Schlüssel `coding-akademi
 │   ├── cpp.js              C++-Laufzeit (Clang/@yowasp/clang + eigenes Mini-WASI im Worker in der Sandbox) + C++-Prüfungen
 │   ├── vorschlaege.js      Vorschläge beim Tippen: was je Sprache an der Cursorposition passt (ohne Oberfläche, in Node getestet)
 │   ├── vorschlaege-erklaerungen.js  Erklärtexte für das „?" an jedem Vorschlag
+│   ├── vorschlaege-erklaerungen-en.js  dieselben Erklärtexte auf Englisch
 │   ├── editor.js           Code-Editor ohne externe Bibliothek, inkl. Vorschlagsliste und Sprungmarken
 │   ├── lab.js              Code-Labor (Editor + Vorschau/Terminal/Ergebnistabellen + Versionen)
 │   ├── components.js       Beispiel-Boxen, Hilfesystem, Quizfragen, Prüflisten
@@ -90,9 +93,19 @@ Der Fortschritt liegt im `localStorage` des Browsers (Schlüssel `coding-akademi
 
 Jeder Vorschlag hat einen Schlüssel `k` (z. B. `html:tag:h1`, `cpp:std:cout`). Die Erklärung für das „?" steht unter diesem Schlüssel in `js/vorschlaege-erklaerungen.js` – kurz, für Einsteiger, gern mit Beispiel in Backticks. Ein Test prüft, dass jeder eingebaute Vorschlag eine Erklärung hat und keine Erklärung ohne Vorschlag herumliegt. Erzeugte Einträge (Schluss-Tags, CSS-Selektoren und -Werte, Namen aus der Datenbank oder dem eigenen Code) bekommen eine Erklärung aus einer Vorlage. Bedienung: Klick auf „?" oder Strg+Leertaste klappt die Erklärung auf; sie folgt dann der Auswahl mit ↑/↓. Strg+Leertaste ohne offene Liste zeigt die Vorschläge für die aktuelle Stelle.
 
+## Sprache (Deutsch / Englisch)
+
+Der Knopf oben rechts schaltet die Oberfläche um (Einstellung `sprache`: `de` oder `en`). Jeder sichtbare Text läuft beim Anzeigen durch `CA.sprache.t(text, werte)` – in jeder Datei als `t(…)` abgekürzt. Der Schlüssel ist der deutsche Text selbst: Auf Deutsch kommt er unverändert zurück, auf Englisch die Übersetzung aus `js/sprache-en.js`. Fehlt eine Übersetzung, erscheint der deutsche Text.
+
+- **Platzhalter:** `t('{n} von {m} abgeschlossen', { n: 3, m: 10 })`.
+- **Muster:** Ein Eintrag mit Platzhaltern übersetzt auch schon fertig zusammengesetzte Texte. So bleiben gespeicherte Texte (XP-Gründe, Versionsnamen) und Meldungen aus Linter und Laufzeiten deutsch im Code und werden erst beim Anzeigen übersetzt, z. B. „Wissenstest Lektion 3" → „Quiz Lesson 3".
+- **Daten bleiben deutsch:** Level, Erfolge, Fehlertypen usw. werden nicht umbenannt, sondern beim Anzeigen übersetzt – Tests und gespeicherte Stände funktionieren deshalb unverändert.
+- **Lerninhalte** (`data/`) sind noch deutsch. Auf Englisch zeigt jede Lektion einen Hinweis. Eine übersetzte Lektion bekommt später `en: true`.
+- **Neue Texte:** in `t('…')` einpacken und in `js/sprache-en.js` übersetzen. `tests/sprache.test.js` meldet jeden Text ohne Übersetzung, falsche Platzhalter und doppelte Einträge. Im Browser sammelt `CA.sprache.fehlend` alle deutsch aussehenden Texte, die auf Englisch ohne Übersetzung angezeigt wurden.
+
 ## Tests
 
-- **Logik und Inhalte (Node.js):** `npm test` – 130 Tests für Speicherung, Migration, Datenverlust, XP/Level, Status, Erfolge, Linter, Markdown/Escaping, Vorschläge beim Tippen und die Vollständigkeit aller Inhalte.
+- **Logik und Inhalte (Node.js):** `npm test` – 138 Tests für Speicherung, Migration, Datenverlust, XP/Level, Status, Erfolge, Linter, Markdown/Escaping, Vorschläge beim Tippen, die englische Oberfläche und die Vollständigkeit aller Inhalte.
 - **Browser-Selbsttest:** `tests/selbsttest.html` über einen lokalen Server öffnen (`npm start`, dann `http://localhost:5173/tests/selbsttest.html`). 267 Tests: Jede Musterlösung besteht ihre Prüfungen (Web, Python, SQL und C++), jeder Startcode nicht, alle Projekt-Meilensteine sind erreichbar, und die Sandbox ist wirklich isoliert (kein Zugriff auf localStorage oder die App, kein fetch, keine Pop-ups, keine Navigation). Dazu Laufzeittests für Python, SQL und C++: Eingaben, Fehlermeldungen, Zeitlimits mit Neustart und Abschottung. Der Python-, SQL- und C++-Teil braucht eine Internetverbindung; der C++-Teil dauert etwa 15 Minuten, weil jede Prüfung wirklich übersetzt und ausgeführt wird.
 
 ## Sicherheit in Kurzform

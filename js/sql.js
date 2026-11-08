@@ -287,6 +287,8 @@
   //   sqlSrc      { muster, min, nicht }                   – Quelltext (ohne Kommentare) enthält Muster, Groß-/Kleinschreibung egal
   //   sqlErgebnis { zeilen, spalten?, reihenfolge?, nurSpalten?, nr? } – letzte (oder nr-te) Ergebnistabelle deines Codes
   //   sqlTest     { abfrage, zeilen, spalten?, reihenfolge? } – Abfrage, die nach deinem Code läuft (z. B. nach INSERT)
+  // Prüfmeldungen gleich in der eingestellten Sprache erzeugen
+  const tx = (s) => (s && CA.sprache ? CA.sprache.t(s) : s);
   async function pruefen(checks, code, opts) {
     opts = opts || {};
     const cache = new Map();
@@ -305,7 +307,7 @@
           ok = c.nicht ? n === 0 : n >= (c.min || 1);
         } else if (c.typ === 'sqlErgebnis' || c.typ === 'sqlTest') {
           const r = await lauf(c.typ === 'sqlTest' ? c.abfrage : '');
-          if (r.fehler) detail = r.fehler.typ + ': ' + r.fehler.meldung;
+          if (r.fehler) detail = tx(r.fehler.typ) + ': ' + tx(r.fehler.meldung);
           else if (r.testFehler) detail = 'Prüfabfrage: ' + r.testFehler;
           else if (c.nr && c.typ === 'sqlErgebnis') {
             // Bestimmte Ergebnistabelle prüfen (1 = erste Abfrage) – für Aufgaben mit mehreren Abfragen
@@ -320,7 +322,7 @@
       } catch (e) {
         detail = String(e && e.message || e);
       }
-      results.push({ label: c.label, ok, tipp: ok ? null : [c.tipp, detail].filter(Boolean).join(' – ') || null });
+      results.push({ label: c.label, ok, tipp: ok ? null : [c.tipp, tx(detail)].filter(Boolean).join(' – ') || null });
     }
     return results;
   }

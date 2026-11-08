@@ -2,6 +2,7 @@
 (function () {
   const CA = (globalThis.CA = globalThis.CA || {});
   const { h, esc } = CA.util;
+  const t = (s, w) => CA.sprache.t(s, w);
   CA.views = CA.views || {};
 
   const NAV = [
@@ -23,12 +24,12 @@
   let storageWarnung = null;
   try {
     storage = window.localStorage;
-    const t = '__ca_test__';
-    storage.setItem(t, '1');
-    storage.removeItem(t);
+    const probe = '__ca_test__';
+    storage.setItem(probe, '1');
+    storage.removeItem(probe);
   } catch (e) {
     storage = CA.storeLib.memoryStorage();
-    storageWarnung = 'Dein Browser erlaubt hier keine dauerhafte Speicherung (localStorage blockiert). Fortschritt geht beim Schließen verloren – exportiere ihn in den Einstellungen.';
+    storageWarnung = 'Dein Browser erlaubt hier keine dauerhafte Speicherung (localStorage blockiert). Fortschritt geht beim Schließen verloren – exportiere ihn in den Einstellungen.'; // wird beim Anzeigen übersetzt
   }
   const store = CA.storeLib.createStore(storage).load();
   const vorherAktiv = store.state.zuletztAktiv;
@@ -52,8 +53,8 @@
         CA.game.recordLearningDay(store.state);
         const before = CA.game.levelFor(CA.game.totalXP(store.state) - menge).level.nr;
         const after = CA.game.levelFor(CA.game.totalXP(store.state)).level;
-        this.toast('+' + menge + ' XP · ' + grund);
-        if (after.nr > before) this.toast('Neues Level: ' + after.nr + ' – ' + after.name, 'achv');
+        this.toast('+' + menge + ' XP · ' + t(grund));
+        if (after.nr > before) this.toast(t('Neues Level: {nr} – {name}', { nr: after.nr, name: t(after.name) }), 'achv');
         store.save();
       }
       return neu;
@@ -62,14 +63,14 @@
     unlock(id) {
       if (CA.game.unlock(store.state, id)) {
         const e = CA.game.ERFOLGE.find((x) => x.id === id);
-        this.toast('Erfolg freigeschaltet: ' + (e ? e.titel : id), 'achv');
+        this.toast(t('Erfolg freigeschaltet: {titel}', { titel: e ? t(e.titel) : id }), 'achv');
         store.save();
       }
     },
 
     checkAchievements() {
       const neu = CA.game.evaluateAchievements(store.state, { lessons: CA.inhalt.alle });
-      neu.forEach((e) => this.toast('Erfolg freigeschaltet: ' + e.titel, 'achv'));
+      neu.forEach((e) => this.toast(t('Erfolg freigeschaltet: {titel}', { titel: t(e.titel) }), 'achv'));
       if (neu.length) store.save();
     },
 
@@ -80,13 +81,13 @@
 
     saveKnowledge(entry) {
       const dup = store.state.wissen.find((w) => w.titel === entry.titel && (w.code || '') === (entry.code || '') && w.inhalt === entry.inhalt);
-      if (dup) { this.toast('Ist bereits in deiner Wissenssammlung.'); return dup; }
+      if (dup) { this.toast(t('Ist bereits in deiner Wissenssammlung.')); return dup; }
       const now = Date.now();
       const e = Object.assign({ id: CA.util.uid(), typ: 'notiz', titel: '', inhalt: '', code: '', sprache: 'html', tags: [], erstellt: now, geaendert: now }, entry);
       store.state.wissen.unshift(e);
       store.save();
       this.checkAchievements();
-      this.toast('In der Wissenssammlung gespeichert.');
+      this.toast(t('In der Wissenssammlung gespeichert.'));
       return e;
     },
 
@@ -114,15 +115,15 @@
     top.innerHTML = '';
     if (store.state.einstellungen.serieAnzeigen) {
       const s = CA.game.streak(store.state.lerntage);
-      top.appendChild(h('span', { class: 'hide-s', title: 'Aufeinanderfolgende Lerntage (optional, Pausen werden nicht bestraft)' }, 'Serie: ' + s + (s === 1 ? ' Tag' : ' Tage')));
+      top.appendChild(h('span', { class: 'hide-s', title: t('Aufeinanderfolgende Lerntage (optional, Pausen werden nicht bestraft)') }, t(s === 1 ? 'Serie: {n} Tag' : 'Serie: {n} Tage', { n: s })));
     }
-    top.appendChild(h('span', { class: 'level-badge' }, h('span', { class: 'lv' }, 'Lv ' + lv.level.nr), h('span', { class: 'hide-s' }, lv.level.name)));
+    top.appendChild(h('span', { class: 'level-badge' }, h('span', { class: 'lv' }, 'Lv ' + lv.level.nr), h('span', { class: 'hide-s' }, t(lv.level.name))));
     top.appendChild(h('span', null, xp + ' XP'));
     const side = document.getElementById('sideLevel');
     side.innerHTML = '';
-    side.appendChild(h('div', null, h('span', { class: 'lvl-name' }, 'Level ' + lv.level.nr + ' · ' + lv.level.name)));
+    side.appendChild(h('div', null, h('span', { class: 'lvl-name' }, 'Level ' + lv.level.nr + ' · ' + t(lv.level.name))));
     side.appendChild(h('div', { style: 'margin:8px 0 4px' }, CA.ui.bar(lv.progress, true)));
-    side.appendChild(h('div', { class: 'tiny' }, lv.next ? (lv.next.ab - xp) + ' XP bis „' + lv.next.name + '"' : 'Höchstes Level erreicht'));
+    side.appendChild(h('div', { class: 'tiny' }, lv.next ? t('{n} XP bis „{name}"', { n: lv.next.ab - xp, name: t(lv.next.name) }) : t('Höchstes Level erreicht')));
 
     // Sprachknopf: zeigt die Sprache, zu der man wechseln kann
     const knopf = document.getElementById('sprachBtn');
@@ -138,8 +139,8 @@
     area.innerHTML = '';
     const msgs = [storageWarnung, store.warnung].filter(Boolean);
     for (const m of msgs) {
-      area.appendChild(h('div', { class: 'note note-err', style: 'margin:0' }, h('div', { class: 'note-title' }, 'Hinweis zur Speicherung'), h('div', null, m),
-        h('button', { class: 'btn btn-xs', type: 'button', style: 'margin-top:8px', onclick: () => { if (m === store.warnung) store.warnung = null; else storageWarnung = null; renderBanners(); } }, 'Verstanden')));
+      area.appendChild(h('div', { class: 'note note-err', style: 'margin:0' }, h('div', { class: 'note-title' }, t('Hinweis zur Speicherung')), h('div', null, t(m)),
+        h('button', { class: 'btn btn-xs', type: 'button', style: 'margin-top:8px', onclick: () => { if (m === store.warnung) store.warnung = null; else storageWarnung = null; renderBanners(); } }, t('Verstanden'))));
     }
   }
 
@@ -179,23 +180,23 @@
     } catch (err) {
       console.error(err);
       main.innerHTML = '';
-      main.appendChild(h('div', { class: 'card' }, h('h2', null, 'Diese Seite konnte nicht angezeigt werden'),
-        h('p', { class: 'muted' }, 'Ein Fehler ist aufgetreten. Dein Fortschritt ist davon nicht betroffen.'),
+      main.appendChild(h('div', { class: 'card' }, h('h2', null, t('Diese Seite konnte nicht angezeigt werden')),
+        h('p', { class: 'muted' }, t('Ein Fehler ist aufgetreten. Dein Fortschritt ist davon nicht betroffen.')),
         h('pre', { class: 'code-pre', style: 'padding:12px;white-space:pre-wrap' }, String(err && err.stack || err)),
-        h('a', { class: 'btn', href: '#/dashboard' }, 'Zum Dashboard')));
+        h('a', { class: 'btn', href: '#/dashboard' }, t('Zum Dashboard'))));
     }
     window.scrollTo(0, 0);
     if (!params.length) main.focus({ preventScroll: true });
   }
 
   CA.views.notfound = (main) => {
-    main.appendChild(h('div', { class: 'card' }, h('h2', null, 'Seite nicht gefunden'), h('p', { class: 'muted' }, 'Diese Adresse gibt es in der App nicht.'), h('a', { class: 'btn', href: '#/dashboard' }, 'Zum Dashboard')));
+    main.appendChild(h('div', { class: 'card' }, h('h2', null, t('Seite nicht gefunden')), h('p', { class: 'muted' }, t('Diese Adresse gibt es in der App nicht.')), h('a', { class: 'btn', href: '#/dashboard' }, t('Zum Dashboard'))));
   };
 
   // --- Start ----------------------------------------------------------------
   // Name aus js/marke.js übernehmen
   document.getElementById('brandName').textContent = CA.marke.name;
-  document.getElementById('brandClaim').textContent = CA.marke.claim || '';
+  document.getElementById('brandClaim').textContent = t(CA.marke.claim || '');
   const logo = document.createElement('img');
   logo.src = CA.marke.logo;
   logo.alt = ''; // rein dekorativ: Der Name steht direkt daneben

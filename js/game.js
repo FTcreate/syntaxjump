@@ -83,7 +83,7 @@
     ls.status = status;
     ls.verlauf.push({ ts: now, status, quiz: quote });
     const neu = [];
-    const name = CA.inhalt ? CA.inhalt.name(lesson) : 'Lektion ' + lesson.nr;
+    const name = CA.inhalt ? CA.inhalt.name(lesson, true) : 'Lektion ' + lesson.nr; // deutsch speichern, beim Anzeigen übersetzen
     if (grantXP(state, 'lektion:' + lesson.id, XP.LEKTION, name + ' abgeschlossen', now)) neu.push(XP.LEKTION);
     if (status === 'selbststaendig' && ls.checkBestanden && grantXP(state, 'selbst:' + lesson.id, XP.SELBST, name + ' selbstständig gelöst', now)) neu.push(XP.SELBST);
     return neu;
