@@ -168,7 +168,58 @@ test('englische Inhalte werden nur auf Englisch eingeblendet, Prüfungen bleiben
     assert.equal(CA.inhalt.werkstatt[0].titel, 'The giant page');
     assert.equal(CA.inhalt.werkstatt[0].code, CA.inhalt.werkstatt[0]._de.code, 'Code bleibt unverändert');
     assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('l21')), 'geplante Einheit mit englischer Gliederung');
-    assert.ok(!CA.inhalt.hatEN(CA.inhalt.lektion('l01')), 'volle Lektion ist erst nach Phase 3 englisch');
+    assert.ok(!CA.inhalt.hatEN(CA.inhalt.lektion('py01')), 'volle Lektion ohne Übersetzung zeigt weiter den Hinweis');
   });
   assert.equal(CA.inhalt.lektion('l21').titel, 'Hover-Effekte und Transitions');
+});
+
+// ── Phase 3: ganze Lektionen ──────────────────────────────────────────
+test('übersetzte Lektionen: Texte englisch, Prüfregeln und Antworten aus den deutschen Daten', () => {
+  const de = CA.inhalt.lektion('l01');
+  aufEnglisch(() => {
+    const l = CA.inhalt.lektion('l01');
+    assert.ok(CA.inhalt.hatEN(l));
+    assert.equal(l.aufgabe.titel, 'Your first complete HTML page');
+    assert.equal(l.aufgabe.checks.length, de.aufgabe.checks.length);
+    l.aufgabe.checks.forEach((c, i) => {
+      const d = de.aufgabe.checks[i];
+      for (const k of Object.keys(d)) if (k !== 'label' && k !== 'tipp') assert.deepEqual(c[k], d[k], 'Prüfregel ' + k + ' bleibt gleich');
+    });
+    l.quiz.forEach((q, i) => {
+      assert.equal(q.richtig, de.quiz[i].richtig, 'richtige Antwort bleibt');
+      assert.deepEqual(q.pruefen, de.quiz[i].pruefen, 'Code-Prüfung bleibt');
+      if (q.optionen) assert.equal(q.optionen.length, de.quiz[i].optionen.length);
+    });
+  });
+  assert.equal(CA.inhalt.lektion('l01').aufgabe.titel, de.aufgabe.titel, 'auf Deutsch unverändert');
+});
+
+test('übersetzte Lektionen: gleiche Form wie das Original, Code mit gleich vielen Zeilen', () => {
+  const EN2 = CA.datenEN._speicher.lektionen;
+  const probleme = [];
+  const zeilen = (s) => String(s).split('\n').length;
+  const vergleiche = (d, e, pfad) => {
+    if (e == null) return;
+    if (d === undefined) { probleme.push(pfad + ' gibt es nicht'); return; }
+    if (typeof e === 'string') {
+      if (/(^|\.)(code|html|css|js)$/.test(pfad) && zeilen(d) !== zeilen(e)) probleme.push(pfad + ': Zeilenzahl');
+      return;
+    }
+    if (Array.isArray(e)) {
+      if (!Array.isArray(d) || d.length !== e.length) probleme.push(pfad + ': Länge');
+      else e.forEach((x, i) => vergleiche(d[i], x, pfad + '[' + i + ']'));
+      return;
+    }
+    for (const k of Object.keys(e)) {
+      if (/checks\[\d+\]$/.test(pfad) && k !== 'label' && k !== 'tipp') probleme.push(pfad + '.' + k + ': nur label/tipp');
+      if (['richtig', 'pruefen', 'typ', 'sel', 'muster'].includes(k)) probleme.push(pfad + '.' + k + ': Prüflogik in der Übersetzung');
+      vergleiche(d[k], e[k], pfad + '.' + k);
+    }
+  };
+  for (const [id, u] of EN2) {
+    if (!u.en) continue;
+    const d = CA.inhalt.lektion(id);
+    vergleiche(d, Object.assign({}, u, { en: undefined, titel: undefined, ziel: undefined }), id);
+  }
+  assert.deepEqual(probleme, []);
 });

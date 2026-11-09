@@ -46,12 +46,27 @@
   };
   const aufEnglisch = () => !!(CA.sprache && CA.sprache.aktuell() === 'en');
 
+  // Englische Texte tief einmischen: Objekte nach Schlüssel, Listen nach Position.
+  // So enthält data/en/ nur Texte – Prüfregeln, richtige Antworten usw. kommen weiter aus den deutschen Daten.
+  const istObjekt = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  function mischen(de, en) {
+    if (en === undefined || en === null) return de;
+    if (Array.isArray(de) && Array.isArray(en)) return de.map((x, i) => mischen(x, en[i]));
+    if (istObjekt(de) && istObjekt(en)) {
+      const r = Object.assign({}, de);
+      for (const k of Object.keys(en)) r[k] = mischen(de[k], en[k]);
+      return r;
+    }
+    return en;
+  }
+  CA.inhalt_mischen = mischen;
+
   // Auf Englisch eine Kopie mit den englischen Feldern liefern; _de zeigt auf das deutsche Original
   function lokal(obj, map, key) {
     if (!obj || !aufEnglisch()) return obj;
     const u = map.get(String(key));
     if (!u) return obj;
-    const kopie = Object.assign({}, obj, u, { _de: obj });
+    const kopie = map === en.lektionen ? Object.assign(mischen(obj, u), { _de: obj }) : Object.assign({}, obj, u, { _de: obj });
     if (obj.meilensteine) {
       kopie.meilensteine = obj.meilensteine.map((m) => {
         const um = u.meilensteine && u.meilensteine[m.id];

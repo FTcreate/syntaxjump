@@ -797,7 +797,7 @@ input, select, textarea, button {
       start: { html: '<!-- Baue hier deine vollständige Veranstaltungsseite. -->\n', css: '' },
       checks: [
         { typ: 'html', muster: '^\\s*(<!--[\\s\\S]*?-->\\s*)*<!doctype html>', label: 'Beginnt mit `<!doctype html>`' },
-        { typ: 'attr', sel: 'html', attr: 'lang', wert: '^de', label: '`lang="de"`' },
+        { typ: 'attr', sel: 'html', attr: 'lang', wert: '^(de|en)', label: '`lang="de"`' },
         { typ: 'attr', sel: 'head meta[charset]', attr: 'charset', wert: 'utf-8', label: 'Zeichensatz UTF-8' },
         { typ: 'attr', sel: 'head meta[name="viewport"]', attr: 'content', wert: 'width=device-width', label: 'Viewport-Angabe mit `width=device-width`' },
         { typ: 'attr', sel: 'head meta[name="description"]', attr: 'content', wert: '\\S+\\s+\\S+', label: 'Beschreibung (`description`) mit Inhalt' },

@@ -128,9 +128,9 @@ CA.daten.lektionen([
       start: { html: '<!-- Schreibe hier dein vollständiges HTML-Grundgerüst. Tipp: Fang mit der allerersten Zeile an. -->\n', css: '' },
       checks: [
         { typ: 'html', muster: '^\\s*(<!--[\\s\\S]*?-->\\s*)*<!doctype html>', label: 'Die Datei beginnt mit `<!doctype html>`', tipp: 'Vor der Dokumenttyp-Angabe darf höchstens ein Kommentar stehen.' },
-        { typ: 'attr', sel: 'html', attr: 'lang', wert: '^de', label: '`<html>` hat das Attribut `lang="de"`' },
+        { typ: 'attr', sel: 'html', attr: 'lang', wert: '^(de|en)', label: '`<html>` hat das Attribut `lang="de"`' },
         { typ: 'attr', sel: 'head meta', attr: 'charset', wert: '^utf-8$', label: 'Im `<head>` steht `<meta charset="utf-8">`' },
-        { typ: 'element', sel: 'head > title', text: 'Mein Lernbuch', label: 'Im `<head>` steht der Titel „Mein Lernbuch"' },
+        { typ: 'element', sel: 'head > title', text: 'Mein Lernbuch|My learning book', label: 'Im `<head>` steht der Titel „Mein Lernbuch"' },
         { typ: 'element', sel: 'body h1', text: '\\S', label: 'Im `<body>` steht eine Überschrift `<h1>`' },
         { typ: 'element', sel: 'body p', text: '\\S+\\s+\\S+\\s+\\S+', label: 'Im `<body>` steht ein Absatz `<p>` mit einem Satz' },
         { typ: 'html', muster: '<\\/html>\\s*$', label: 'Die Datei endet mit `</html>`' },
@@ -323,7 +323,7 @@ CA.daten.lektionen([
   </body>
 </html>`, css: '' },
       checks: [
-        { typ: 'element', sel: 'h1#planet', text: 'Erde', label: '`<h1>` mit `id="planet"` und dem Text „Erde"' },
+        { typ: 'element', sel: 'h1#planet', text: 'Erde|Earth', label: '`<h1>` mit `id="planet"` und dem Text „Erde"' },
         { typ: 'element', sel: 'p.fakt', min: 2, label: 'Mindestens zwei `<p>` mit `class="fakt"`', tipp: 'Achte auf die genaue Schreibweise: class="fakt".' },
         { typ: 'element', sel: 'body hr', label: 'Eine Trennlinie `<hr>`' },
         { typ: 'element', sel: 'body [title]', label: 'Ein Element im body hat ein `title`-Attribut' },
@@ -378,7 +378,7 @@ CA.daten.lektionen([
         erklaerung: 'Klassen dürfen mehrfach vorkommen – dafür sind sie da. Eine **id muss eindeutig** sein. Hier kommt `start` zweimal vor.' },
       { typ: 'text', frage: 'Wann würdest du `class` verwenden und wann `id`? Erkläre mit einem eigenen Beispiel.',
         muster: '`class` verwende ich für **Gruppen** gleichartiger Elemente, z. B. alle Planeten mit `class="planet"` – so kann ich sie später gemeinsam gestalten. `id` verwende ich für **ein einziges, eindeutiges** Element, z. B. `id="kontakt"` für den Kontaktbereich, zu dem ich springen möchte.' },
-      { typ: 'code', art: 'Praxis', frage: 'Schreibe ein Absatz-Element mit dem Text „Hallo", das die Klassen `gruss` **und** `gross` hat.', pruefen: ['<p[^>]*class\\s*=\\s*"[^"]*\\bgruss\\b[^"]*"', 'class\\s*=\\s*"[^"]*\\bgross\\b', '>\\s*Hallo\\s*<\\/p>'], muster: '<p class="gruss gross">Hallo</p>',
+      { typ: 'code', art: 'Praxis', frage: 'Schreibe ein Absatz-Element mit dem Text „Hallo", das die Klassen `gruss` **und** `gross` hat.', pruefen: ['<p[^>]*class\\s*=\\s*"[^"]*\\bgruss\\b[^"]*"', 'class\\s*=\\s*"[^"]*\\bgross\\b', '>\\s*(Hallo|Hello)\\s*<\\/p>'], muster: '<p class="gruss gross">Hallo</p>',
         erklaerung: 'Mehrere Klassen stehen in **einem** class-Attribut, getrennt durch Leerzeichen. Zwei class-Attribute im selben Tag wären falsch – der Browser würde das zweite ignorieren.', tipp: 'Beide Klassen gehören in ein einziges `class="..."`.' },
     ],
     abschluss: {
@@ -710,7 +710,7 @@ Mond</p>`, optionen: ['Sonne, zwei Leerzeilen, Mond', 'Sonne Mond (in einer Zeil
         { typ: 'element', sel: 'a[href^="mailto:"]', label: 'Ein E-Mail-Link mit `mailto:`' },
         { typ: 'element', sel: 'a[href="#kontakt"]', label: 'Ein Link mit `href="#kontakt"`' },
         { typ: 'element', sel: '#kontakt', label: 'Ein Element mit `id="kontakt"`' },
-        { typ: 'element', sel: 'a', text: '^(hier|klick|klicke hier|hier klicken|link)$', max: 0, min: 0, label: 'Kein Linktext wie „hier" oder „klick"' },
+        { typ: 'element', sel: 'a', text: '^(hier|klick|klicke hier|hier klicken|link|here|click|click here)$', max: 0, min: 0, label: 'Kein Linktext wie „hier" oder „klick"' },
       ],
       hilfen: [
         'Geh die Anforderungen einzeln durch und überlege jeweils: Welches Element brauche ich – und welche **Attribute** braucht es, damit es funktioniert?',
@@ -766,7 +766,7 @@ Mond</p>`, optionen: ['Sonne, zwei Leerzeilen, Mond', 'Sonne Mond (in einer Zeil
         erklaerung: 'Für eine Sprungmarke innerhalb der Seite braucht es `href="#preise"`. Ohne `#` sucht der Browser eine Datei oder einen Ordner namens „preise".' },
       { typ: 'text', frage: 'Was ist der Unterschied zwischen einem **absoluten** und einem **relativen** Pfad? Wann nutzt du welchen?',
         muster: 'Ein absoluter Pfad ist eine vollständige Adresse inklusive Protokoll, z. B. `https://example.com/bild.png`. Er funktioniert von überall und wird für **externe** Seiten genutzt. Ein relativer Pfad beschreibt den Weg von der aktuellen Datei aus, z. B. `bilder/logo.png` oder `../index.html`. Er wird für Dateien **im eigenen Projekt** genutzt und funktioniert auch noch, wenn das Projekt auf einen anderen Server umzieht.' },
-      { typ: 'code', art: 'Praxis', frage: 'Schreibe einen Link mit dem Text „Wikipedia", der `https://de.wikipedia.org` in einem **neuen Tab** öffnet – sicher.', pruefen: ['<a[^>]+href\\s*=\\s*"https:\\/\\/de\\.wikipedia\\.org\\/?"', 'target\\s*=\\s*"_blank"', 'rel\\s*=\\s*"[^"]*noopener', '>\\s*Wikipedia\\s*<\\/a>'], muster: '<a href="https://de.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>',
+      { typ: 'code', art: 'Praxis', frage: 'Schreibe einen Link mit dem Text „Wikipedia", der `https://de.wikipedia.org` in einem **neuen Tab** öffnet – sicher.', pruefen: ['<a[^>]+href\\s*=\\s*"https:\\/\\/(de|en)\\.wikipedia\\.org\\/?"', 'target\\s*=\\s*"_blank"', 'rel\\s*=\\s*"[^"]*noopener', '>\\s*Wikipedia\\s*<\\/a>'], muster: '<a href="https://de.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>',
         erklaerung: '`target="_blank"` öffnet einen neuen Tab, `rel="noopener"` verhindert, dass die geöffnete Seite auf deine Seite zugreifen kann.', tipp: 'Du brauchst drei Attribute: href, target und rel.' },
     ],
     abschluss: {
