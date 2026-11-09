@@ -1,0 +1,21 @@
+/* Englische Fassung der Phasen (Schlüssel = Nummer der Phase wie in data/phasen.js und den Lernpfad-Dateien) */
+CA.datenEN.phasen({
+  1: { titel: 'Understanding HTML', kurz: 'HTML', beschreibung: 'How a web page is built: elements, attributes, nesting, semantics and forms. You learn not only how to write it, but why it works that way.' },
+  2: { titel: 'Mastering CSS', kurz: 'CSS', beschreibung: 'From selectors to animation: the box model, positioning, flexbox, grid, responsive design and debugging with the developer tools. At the end you repair and extend an animated solar system.' },
+  3: { titel: 'JavaScript basics', kurz: 'JS', beschreibung: 'Programming in the real sense: variables, conditions, loops, functions, arrays, objects – and how JavaScript reacts to clicks and changes the page.' },
+  4: { titel: 'Building modern websites', kurz: 'Web', beschreibung: 'How bigger interfaces are built cleanly: components, project structure, state, local storage, JSON, asynchronous code, fetch, accessibility and first tests.' },
+  5: { titel: 'APIs, backend and databases', kurz: 'API', beschreibung: 'What happens behind the interface: client and server, HTTP, endpoints, status codes, error handling, databases, CRUD, sign-in and handling keys and data safely.' },
+  6: { titel: 'Working on real projects', kurz: 'Pro', beschreibung: 'How software is built in a team: Git, requirements, prioritisation, error analysis, tests, code reviews, logs, risks and controlled releases – exactly what you need in development and digital project management.' },
+  101: { titel: 'Python basics', kurz: 'Python', beschreibung: 'Your start in programming with Python: output, variables, calculations, input, decisions and loops. At the end you write small programs that react to input.' },
+  102: { titel: 'Data structures', kurz: 'Data', beschreibung: 'Managing many values at once: lists, tuples, dictionaries and sets – and working with text precisely.' },
+  103: { titel: 'Functions and errors', kurz: 'Functions', beschreibung: 'Breaking code into reusable building blocks, using modules, catching errors, reading tracebacks and writing your own tests.' },
+  104: { titel: 'Projects and practice', kurz: 'Practice', beschreibung: 'Working with files and JSON, writing your own classes, understanding algorithms and building a small analysis project.' },
+  201: { titel: 'Querying data', kurz: 'Queries', beschreibung: 'What a database is and how SELECT gets you exactly the data you need: choosing columns, filtering, sorting.' },
+  202: { titel: 'Analysing data', kurz: 'Analysis', beschreibung: 'Counting, summing, averaging and comparing groups – this is how you answer real questions about your data.' },
+  203: { titel: 'Joining tables', kurz: 'Joins', beschreibung: 'Understanding keys and combining data from several tables with JOIN and subqueries.' },
+  204: { titel: 'Changing data and designing tables', kurz: 'Design', beschreibung: 'Inserting, updating and deleting data, creating your own tables with rules and designing a small database yourself.' },
+  301: { titel: 'C++ basics', kurz: 'C++', beschreibung: 'Your start in C++: compiling programs, output, variables with fixed types, calculations, input, decisions and loops.' },
+  302: { titel: 'Functions and containers', kurz: 'Functions', beschreibung: 'Breaking code into functions, passing values and references, and managing data with arrays, std::vector, std::string and std::map.' },
+  303: { titel: 'Memory and pointers', kurz: 'Memory', beschreibung: 'Understanding how C++ works with memory: addresses, pointers, dynamic memory, smart pointers and safe error reporting.' },
+  304: { titel: 'Object orientation', kurz: 'Classes', beschreibung: 'Your own types with struct and class, constructors, encapsulation, inheritance, polymorphism and templates – up to your own final project.' },
+});

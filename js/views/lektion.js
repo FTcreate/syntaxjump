@@ -66,7 +66,7 @@
 
     const layout = h('div', { class: 'lesson-layout' });
     // Die Lerninhalte sind noch nicht übersetzt: ehrlich darauf hinweisen
-    if (CA.sprache.aktuell() === 'en' && !lesson.en) main.appendChild(CA.ui.note('info', 'Diese Lektion gibt es bisher nur auf Deutsch', 'Die Oberfläche ist auf Englisch umgestellt, die Lerninhalte werden nach und nach übersetzt. Aufgaben, Prüfungen und Wissenstest funktionieren trotzdem ganz normal.'));
+    if (CA.sprache.aktuell() === 'en' && !CA.inhalt.hatEN(lesson)) main.appendChild(CA.ui.note('info', 'Diese Lektion gibt es bisher nur auf Deutsch', 'Die Oberfläche ist auf Englisch umgestellt, die Lerninhalte werden nach und nach übersetzt. Aufgaben, Prüfungen und Wissenstest funktionieren trotzdem ganz normal.'));
     const toc = h('nav', { class: 'lesson-toc', 'aria-label': t('Abschnitte der Lektion') }, SECTIONS.map(([id, l, titel]) =>
       h('a', { href: '#/lektion/' + lesson.id + '/' + id, onclick: (e) => { e.preventDefault(); scrollToSec(id); history.replaceState(null, '', '#/lektion/' + lesson.id + '/' + id); } }, h('span', { class: 'toc-l' }, l), t(titel))));
     const content = h('div');

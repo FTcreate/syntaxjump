@@ -50,7 +50,7 @@
     main.appendChild(h('div', { class: 'lesson-hero' },
       h('div', { class: 'eyebrow' }, CA.inhalt.name(lesson) + ' · ' + CA.inhalt.phaseName(p) + ' – ' + p.titel),
       h('h1', null, lesson.titel), h('span', { class: 'chip chip-plan' }, t('geplant – ausführlicher Inhalt folgt'))));
-    if (CA.sprache.aktuell() === 'en' && !lesson.en) main.appendChild(CA.ui.note('info', 'Diese Lektion gibt es bisher nur auf Deutsch', 'Die Oberfläche ist auf Englisch umgestellt, die Lerninhalte werden nach und nach übersetzt. Aufgaben, Prüfungen und Wissenstest funktionieren trotzdem ganz normal.'));
+    if (CA.sprache.aktuell() === 'en' && !CA.inhalt.hatEN(lesson)) main.appendChild(CA.ui.note('info', 'Diese Lektion gibt es bisher nur auf Deutsch', 'Die Oberfläche ist auf Englisch umgestellt, die Lerninhalte werden nach und nach übersetzt. Aufgaben, Prüfungen und Wissenstest funktionieren trotzdem ganz normal.'));
     const card = h('div', { class: 'card' });
     card.appendChild(h('h3', null, t('Tagesziel')));
     card.appendChild(h('div', { html: md(lesson.ziel) }));

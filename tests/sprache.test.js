@@ -116,3 +116,59 @@ test('gespeicherte XP-Gründe bleiben deutsch (Name der Lektion ohne Übersetzun
     assert.equal(CA.inhalt.name(l, true), 'Lektion ' + l.nr);
   });
 });
+
+// ── Phase 2: englische Inhalte (data/en/) ──────────────────────────────
+function rohDaten() {
+  // Deutsche Originale: auf Deutsch liefert CA.inhalt die unveränderten Objekte
+  return { phasen: CA.inhalt.phasen, alle: CA.inhalt.alle, projekte: CA.inhalt.projekte, werkstatt: CA.inhalt.werkstatt };
+}
+
+test('englische Inhalte: jede Phase, jede Einheit, jedes Projekt und jede Werkstatt-Aufgabe', () => {
+  const EN2 = CA.datenEN._speicher;
+  const de = rohDaten();
+  const fehlt = [];
+  const pruefe = (wo, orig, u, felder) => {
+    if (!u) { fehlt.push(wo + ': keine englische Fassung'); return; }
+    for (const f of felder) {
+      if (orig[f] == null) continue;
+      if (u[f] == null) fehlt.push(wo + ': ' + f + ' fehlt');
+      else if (Array.isArray(orig[f]) && (!Array.isArray(u[f]) || u[f].length !== orig[f].length)) fehlt.push(wo + ': ' + f + ' hat nicht gleich viele Einträge');
+    }
+  };
+  for (const p of de.phasen) pruefe('Phase ' + p.nr, p, EN2.phasen.get(String(p.nr)), ['titel', 'kurz', 'beschreibung']);
+  for (const l of de.alle) pruefe(l.id, l, EN2.lektionen.get(l.id), l.voll ? ['titel', 'ziel'] : ['titel', 'ziel', 'themen', 'aufgabeIdee', 'bezug']);
+  for (const p of de.projekte) {
+    const u = EN2.projekte.get(p.id);
+    pruefe(p.id, p, u, ['titel', 'kurz', 'beschreibung', 'ziele', 'abschluss', 'eigenerCode']);
+    for (const m of p.meilensteine || []) pruefe(p.id + '/' + m.id, Object.assign({}, m, { checks: (m.checks || []).map((c) => c.label) }), u && u.meilensteine && u.meilensteine[m.id], ['titel', 'text', 'hinweise', 'checks']);
+  }
+  for (const f of de.werkstatt) pruefe(f.id, f, EN2.werkstatt.get(f.id), ['titel', 'thema', 'auftrag', 'hinweis', 'erklaerung']);
+  // Keine englischen Einträge zu ids, die es nicht gibt (Tippfehler)
+  const ids = new Set(de.alle.map((l) => l.id));
+  for (const k of EN2.lektionen.keys()) if (!ids.has(k)) fehlt.push('unbekannte Lektion ' + k);
+  for (const k of EN2.projekte.keys()) if (!de.projekte.some((p) => p.id === k)) fehlt.push('unbekanntes Projekt ' + k);
+  for (const k of EN2.werkstatt.keys()) if (!de.werkstatt.some((f) => f.id === k)) fehlt.push('unbekannte Werkstatt-Aufgabe ' + k);
+  for (const k of EN2.phasen.keys()) if (!de.phasen.some((p) => String(p.nr) === k)) fehlt.push('unbekannte Phase ' + k);
+  assert.deepEqual(fehlt, []);
+});
+
+test('englische Inhalte werden nur auf Englisch eingeblendet, Prüfungen bleiben gleich', () => {
+  const deP = CA.inhalt.projekt('profilseite');
+  assert.equal(deP.titel, 'Persönliche Profilseite');
+  aufEnglisch(() => {
+    const p = CA.inhalt.projekt('profilseite');
+    assert.equal(p.titel, 'Personal profile page');
+    assert.equal(p._de, deP, '_de zeigt auf das deutsche Original');
+    const c = p.meilensteine[0].checks[1];
+    assert.equal(c.label, '`lang="en"` or `lang="de"`');
+    assert.equal(c.typ, deP.meilensteine[0].checks[1].typ);
+    assert.equal(c.wert, deP.meilensteine[0].checks[1].wert);
+    assert.equal(CA.inhalt.lektion('l21').titel, 'Hover effects and transitions');
+    assert.equal(CA.inhalt.phase(1).titel, 'Understanding HTML');
+    assert.equal(CA.inhalt.werkstatt[0].titel, 'The giant page');
+    assert.equal(CA.inhalt.werkstatt[0].code, CA.inhalt.werkstatt[0]._de.code, 'Code bleibt unverändert');
+    assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('l21')), 'geplante Einheit mit englischer Gliederung');
+    assert.ok(!CA.inhalt.hatEN(CA.inhalt.lektion('l01')), 'volle Lektion ist erst nach Phase 3 englisch');
+  });
+  assert.equal(CA.inhalt.lektion('l21').titel, 'Hover-Effekte und Transitions');
+});

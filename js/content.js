@@ -29,6 +29,41 @@
     datenbanken(list) { speicher.datenbanken.push(...list); },
   };
 
+  // Englische Fassungen der Inhalte (Dateien in data/en/). Sie werden über die id eingeblendet,
+  // die deutschen Daten bleiben unverändert – Prüfungen, Tests und gespeicherte Stände hängen nur an der id.
+  //   CA.datenEN.lektionen({ l21: { titel, ziel, themen, aufgabeIdee, bezug } })
+  //   CA.datenEN.projekte({ profilseite: { titel, …, meilensteine: { m1: { titel, text, hinweise, checks: ['Label 1', …] } } } })
+  //   CA.datenEN.phasen({ 1: { titel, kurz, beschreibung } }) · werkstatt({ id: {…} }) · datenbanken({ id: {…} })
+  const en = { phasen: new Map(), lektionen: new Map(), werkstatt: new Map(), projekte: new Map(), datenbanken: new Map() };
+  const eintragen = (map, obj) => { for (const [k, v] of Object.entries(obj)) map.set(String(k), Object.assign(map.get(String(k)) || {}, v)); };
+  CA.datenEN = {
+    phasen(o) { eintragen(en.phasen, o); },
+    lektionen(o) { eintragen(en.lektionen, o); },
+    werkstatt(o) { eintragen(en.werkstatt, o); },
+    projekte(o) { eintragen(en.projekte, o); },
+    datenbanken(o) { eintragen(en.datenbanken, o); },
+    _speicher: en,
+  };
+  const aufEnglisch = () => !!(CA.sprache && CA.sprache.aktuell() === 'en');
+
+  // Auf Englisch eine Kopie mit den englischen Feldern liefern; _de zeigt auf das deutsche Original
+  function lokal(obj, map, key) {
+    if (!obj || !aufEnglisch()) return obj;
+    const u = map.get(String(key));
+    if (!u) return obj;
+    const kopie = Object.assign({}, obj, u, { _de: obj });
+    if (obj.meilensteine) {
+      kopie.meilensteine = obj.meilensteine.map((m) => {
+        const um = u.meilensteine && u.meilensteine[m.id];
+        if (!um) return m;
+        const mk = Object.assign({}, m, um, { _de: m });
+        mk.checks = (m.checks || []).map((c, i) => (um.checks && um.checks[i] ? Object.assign({}, c, { label: um.checks[i] }) : c));
+        return mk;
+      });
+    }
+    return kopie;
+  }
+
   function istVoll(l) {
     return !!(l.aufgabe && l.quiz && l.quiz.length && l.erklaerung);
   }
@@ -37,21 +72,23 @@
 
   CA.inhalt = {
     TRACKS,
-    get phasen() { return speicher.phasen.map((p) => Object.assign(p, { track: p.track || 'web' })); },
+    get phasen() { return speicher.phasen.map((p) => lokal(Object.assign(p, { track: p.track || 'web' }), en.phasen, p.nr)); },
     get alle() {
       return [...speicher.lektionen.values()]
-        .map((l) => Object.assign(l, { voll: istVoll(l), track: l.track || 'web' }))
+        .map((l) => lokal(Object.assign(l, { voll: istVoll(l), track: l.track || 'web' }), en.lektionen, l.id))
         .sort((a, b) => trackIndex(a.track) - trackIndex(b.track) || a.nr - b.nr);
     },
-    get werkstatt() { return speicher.werkstatt; },
-    get projekte() { return speicher.projekte; },
-    get datenbanken() { return speicher.datenbanken; },
-    datenbank(id) { return speicher.datenbanken.find((d) => d.id === id) || null; },
+    get werkstatt() { return speicher.werkstatt.map((f) => lokal(f, en.werkstatt, f.id)); },
+    get projekte() { return speicher.projekte.map((p) => lokal(p, en.projekte, p.id)); },
+    get datenbanken() { return speicher.datenbanken.map((d) => lokal(d, en.datenbanken, d.id)); },
+    datenbank(id) { return lokal(speicher.datenbanken.find((d) => d.id === id) || null, en.datenbanken, id); },
     lektion(id) { return this.alle.find((l) => l.id === id) || null; },
     lektionenVon(track) { return this.alle.filter((l) => l.track === track); },
     phasenVon(track) { return this.phasen.filter((p) => p.track === track); },
     phase(nr) { return this.phasen.find((p) => p.nr === nr) || null; },
-    projekt(id) { return speicher.projekte.find((p) => p.id === id) || null; },
+    projekt(id) { return lokal(speicher.projekte.find((p) => p.id === id) || null, en.projekte, id); },
+    // Gibt es für diese Einheit schon eine englische Fassung? (Gliederung bzw. – ab Phase 3 – die ganze Lektion mit en: true)
+    hatEN(l) { const u = en.lektionen.get(String(l.id)); return !!u && (!l.voll || !!u.en); },
     track(id) { return TRACKS.find((t) => t.id === (id || 'web')) || TRACKS[0]; },
     // Anzeigenamen: Web-Lektionen heißen "Lektion 3", Python-Lektionen "Python 3", SQL-Lektionen "SQL 3", C++-Lektionen "C++ 3"
     // deutsch = true: immer deutsch (für gespeicherte Texte wie XP-Gründe, die erst beim Anzeigen übersetzt werden)

@@ -132,6 +132,7 @@
     knopf.setAttribute('aria-label', CA.sprache.t('knopfTitel'));
     knopf.onclick = CA.sprache.wechseln;
     document.documentElement.lang = CA.sprache.aktuell();
+    document.getElementById('brandClaim').textContent = t(CA.marke.claim || '');
   }
 
   function renderBanners() {
@@ -196,7 +197,6 @@
   // --- Start ----------------------------------------------------------------
   // Name aus js/marke.js übernehmen
   document.getElementById('brandName').textContent = CA.marke.name;
-  document.getElementById('brandClaim').textContent = t(CA.marke.claim || '');
   const logo = document.createElement('img');
   logo.src = CA.marke.logo;
   logo.alt = ''; // rein dekorativ: Der Name steht direkt daneben

@@ -12,7 +12,7 @@ CA.daten.projekte([
       { id: 'm1', titel: 'Vollständiges Grundgerüst', text: 'doctype, `lang="de"`, Zeichensatz, Viewport und ein Titel mit deinem Namen.',
         checks: [
           { typ: 'html', muster: '^\\s*(<!--[\\s\\S]*?-->\\s*)*<!doctype html>', label: '`<!doctype html>` am Anfang' },
-          { typ: 'attr', sel: 'html', attr: 'lang', wert: '^de', label: '`lang="de"`' },
+          { typ: 'attr', sel: 'html', attr: 'lang', wert: '^(de|en)', label: '`lang="de"`' },
           { typ: 'attr', sel: 'head meta[charset]', attr: 'charset', wert: 'utf-8', label: 'Zeichensatz UTF-8' },
           { typ: 'element', sel: 'head meta[name="viewport"]', label: 'Viewport-Angabe' },
           { typ: 'element', sel: 'head > title', text: '\\S', label: 'Titel' },

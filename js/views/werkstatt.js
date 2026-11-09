@@ -58,7 +58,7 @@
               const exact = picked.size === f.fehlerZeilen.length && f.fehlerZeilen.every((z) => picked.has(z));
               if (exact) {
                 st.geloest = true;
-                app.award('werkstatt:' + f.id, CA.game.XP.WERKSTATT, 'Fehler gefunden: ' + f.titel);
+                app.award('werkstatt:' + f.id, CA.game.XP.WERKSTATT, 'Fehler gefunden: ' + (f._de || f).titel);
                 app.store.save(); app.checkAchievements(); render();
               } else {
                 const some = f.fehlerZeilen.some((z) => picked.has(z));

@@ -78,12 +78,12 @@
         const m = p.meilensteine[i];
         if (r.every((x) => x.ok) && !ps.meilensteine[m.id]) {
           ps.meilensteine[m.id] = Date.now();
-          app.award('meilenstein:' + p.id + ':' + m.id, CA.game.XP.MEILENSTEIN, 'Meilenstein: ' + m.titel);
+          app.award('meilenstein:' + p.id + ':' + m.id, CA.game.XP.MEILENSTEIN, 'Meilenstein: ' + (m._de || m).titel);
         }
       });
       if (!ps.abgeschlossen && p.meilensteine.every((m) => ps.meilensteine[m.id])) {
         ps.abgeschlossen = Date.now();
-        app.award((p.boss ? 'boss:' : 'projekt:') + p.id, p.boss ? CA.game.XP.BOSS : CA.game.XP.PROJEKT, (p.boss ? 'Boss-Aufgabe gemeistert: ' : 'Projekt abgeschlossen: ') + p.titel);
+        app.award((p.boss ? 'boss:' : 'projekt:') + p.id, p.boss ? CA.game.XP.BOSS : CA.game.XP.PROJEKT, (p.boss ? 'Boss-Aufgabe gemeistert: ' : 'Projekt abgeschlossen: ') + (p._de || p).titel);
       }
       app.store.save();
       app.checkAchievements();
