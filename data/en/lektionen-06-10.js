@@ -174,7 +174,8 @@ CA.datenEN.lektionen({
     "erklaerung": "An element moves with its **parent**. If the moon doesn’t sit in the earth, it doesn’t move with it either. The nesting decides the behaviour."
    },
    {
-    "frage": "Explain the difference between a block element and an inline element. Give an example of each."
+    "frage": "Explain the difference between a block element and an inline element. Give an example of each.",
+    "muster": "A **block element** starts on a new line and takes up the full available width, e.g. `<div>`, `<p>` or `<h1>`. An **inline element** flows along with the text and is only as wide as its content, e.g. `<span>`, `<strong>` or `<a>`."
    }
   ],
   "abschluss": {
@@ -365,7 +366,8 @@ CA.datenEN.lektionen({
     "erklaerung": "Visually there is no difference. But a screen reader can, for example, jump straight to the navigation – with a div it doesn’t know that it is one."
    },
    {
-    "frage": "A colleague says: “Doesn’t matter whether it’s div or section, it looks the same.” What do you answer?"
+    "frage": "A colleague says: “Doesn’t matter whether it’s div or section, it looks the same.” What do you answer?",
+    "muster": "Visually that’s true, but HTML describes **meaning**, not looks. Semantic elements help screen readers find their way, improve findability in search engines and make the code easier to understand for other developers. Accessibility is also often a binding requirement."
    }
   ],
   "abschluss": {
@@ -566,13 +568,15 @@ CA.datenEN.lektionen({
     "erklaerung": "Radio buttons with the same `name` allow exactly one choice (e.g. payment method). Checkboxes are independent of each other (e.g. interests)."
    },
    {
-    "frage": "A form uses `required` and `type=\"email\"`. Is that enough to make sure only valid data ends up in the database? Give reasons."
+    "frage": "A form uses `required` and `type=\"email\"`. Is that enough to make sure only valid data ends up in the database? Give reasons.",
+    "muster": "No. The check in the browser is only a convenience feature for honest users. It is easy to get around, e.g. with the developer tools or by sending data directly to the server. That’s why all input must **also be validated on the server**. This applies especially to security and data protection."
    },
    {
     "art": "Practice",
     "frage": "Write a label “Age” and a matching number field with the id and name `alter` (German for “age” – the check looks for this name).",
     "erklaerung": "`for` and `id` connect label and field, `name` decides under which name the value is sent.",
-    "tipp": "You need `for` on the label as well as `type`, `id` and `name` on the input."
+    "tipp": "You need `for` on the label as well as `type`, `id` and `name` on the input.",
+    "muster": "<label for=\"alter\">Age</label>\n<input type=\"number\" id=\"alter\" name=\"alter\">"
    }
   ],
   "abschluss": {
@@ -771,7 +775,8 @@ CA.datenEN.lektionen({
     "erklaerung": "ids are case-sensitive. `#Programme` doesn’t find `id=\"programme\"`. Tip: always write ids in lower case."
    },
    {
-    "frage": "Why do we separate HTML, CSS and JavaScript into different files and folders?"
+    "frage": "Why do we separate HTML, CSS and JavaScript into different files and folders?",
+    "muster": "Every file has a clear job: HTML the structure, CSS the design, JavaScript the behaviour. That keeps the project clear, changes only affect the matching file, several pages can use the same CSS file and team members can work in parallel. The browser can also cache CSS and JS files."
    }
   ],
   "abschluss": {
@@ -980,7 +985,8 @@ CA.datenEN.lektionen({
     "erklaerung": "Without a closing `\"`, the browser reads everything up to the next `\"` as the value of the attribute. That makes visible text disappear – a small mistake with a big effect."
    },
    {
-    "frage": "Describe in your own words what you do when an image on your page isn’t displayed."
+    "frage": "Describe in your own words what you do when an image on your page isn’t displayed.",
+    "muster": "I check systematically: (1) Is the **alt text** shown? Then the `<img>` exists, but the source is wrong. (2) Is the attribute spelled correctly (`src`, not `scr`)? (3) Is the **path** right – folder name, file name, extension, upper/lower case, relative to the HTML file? (4) In the developer tools (F12), in the **Network** tab, I see whether the image file is requested and whether an error like 404 (not found) comes back."
    }
   ],
   "abschluss": {

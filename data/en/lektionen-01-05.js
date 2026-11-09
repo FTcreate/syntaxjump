@@ -176,7 +176,8 @@ CA.datenEN.lektionen({
     "erklaerung": "The closing tag is missing its slash: it has to be `</title>`. So the code opens a second `<title>`, and the browser treats the whole rest of the page as title text."
    },
    {
-    "frage": "Explain in your own words the difference between `<head>` and `<body>`. Give an example of what belongs in each."
+    "frage": "Explain in your own words the difference between `<head>` and `<body>`. Give an example of what belongs in each.",
+    "muster": "The `<head>` contains information **about** the page that you don’t see directly on the page, e.g. the character set (`<meta charset=\"utf-8\">`) or the title in the browser tab (`<title>`). The `<body>` contains everything **visible**, e.g. headings (`<h1>`), paragraphs (`<p>`) or images."
    },
    {
     "art": "Practice",
@@ -398,13 +399,15 @@ CA.datenEN.lektionen({
     "erklaerung": "Classes may appear several times – that’s what they are for. An **id must be unique**. Here `start` appears twice."
    },
    {
-    "frage": "When would you use `class` and when `id`? Explain with an example of your own."
+    "frage": "When would you use `class` and when `id`? Explain with an example of your own.",
+    "muster": "I use `class` for **groups** of elements of the same kind, e.g. all planets with `class=\"planet\"` – so I can style them together later. I use `id` for **one single, unique** element, e.g. `id=\"contact\"` for the contact area I want to jump to."
    },
    {
     "art": "Practice",
     "frage": "Write a paragraph element with the text “Hello” that has the classes `gruss` **and** `gross`.",
     "erklaerung": "Several classes go in **one** class attribute, separated by spaces. Two class attributes in the same tag would be wrong – the browser would ignore the second one.",
-    "tipp": "Both classes belong in a single `class=\"...\"`."
+    "tipp": "Both classes belong in a single `class=\"...\"`.",
+    "muster": "<p class=\"gruss gross\">Hello</p>"
    }
   ],
   "abschluss": {
@@ -626,7 +629,8 @@ CA.datenEN.lektionen({
     "erklaerung": "After `<h2>` should come `<h3>`. Choosing `<h5>` just for its smaller font breaks the structure. CSS controls the size."
    },
    {
-    "frage": "Why shouldn’t you choose a heading based on how big it looks?"
+    "frage": "Why shouldn’t you choose a heading based on how big it looks?",
+    "muster": "Because the number in `<h1>`–`<h6>` describes the **structural level** (meaning) and not the look. Screen readers, search engines and tables of contents rely on this structure. I can change the size with CSS at any time without distorting the meaning."
    }
   ],
   "abschluss": {
@@ -841,13 +845,15 @@ CA.datenEN.lektionen({
     "erklaerung": "A jump link within the page needs `href=\"#prices\"`. Without `#` the browser looks for a file or folder called “prices”."
    },
    {
-    "frage": "What is the difference between an **absolute** and a **relative** path? When do you use which?"
+    "frage": "What is the difference between an **absolute** and a **relative** path? When do you use which?",
+    "muster": "An absolute path is a complete address including the protocol, e.g. `https://example.com/image.png`. It works from anywhere and is used for **external** pages. A relative path describes the way from the current file, e.g. `images/logo.png` or `../index.html`. It is used for files **in your own project** and still works when the project moves to another server."
    },
    {
     "art": "Practice",
     "frage": "Write a link with the text “Wikipedia” that opens `https://en.wikipedia.org` in a **new tab** – safely.",
     "erklaerung": "`target=\"_blank\"` opens a new tab, `rel=\"noopener\"` prevents the opened page from accessing your page.",
-    "tipp": "You need three attributes: href, target and rel."
+    "tipp": "You need three attributes: href, target and rel.",
+    "muster": "<a href=\"https://en.wikipedia.org\" target=\"_blank\" rel=\"noopener\">Wikipedia</a>"
    }
   ],
   "abschluss": {
@@ -1055,7 +1061,8 @@ CA.datenEN.lektionen({
     "erklaerung": "Only `<li>` may sit directly in a list. The heading “Shopping:” belongs **before** the list."
    },
    {
-    "frage": "Whole page layouts (menu on the left, content on the right) used to be built with tables. Why don’t we do that any more?"
+    "frage": "Whole page layouts (menu on the left, content on the right) used to be built with tables. Why don’t we do that any more?",
+    "muster": "Tables have a **meaning**: they stand for tabular data. If a table is only used for layout, screen readers read the page out like a data table, which is confusing. Table layouts are also hard to adapt to small screens. Today there is CSS with flexbox and grid for layouts."
    },
    {
     "art": "Practice",

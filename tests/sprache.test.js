@@ -212,7 +212,7 @@ test('übersetzte Lektionen: gleiche Form wie das Original, Code mit gleich viel
     }
     for (const k of Object.keys(e)) {
       if (/checks\[\d+\]$/.test(pfad) && k !== 'label' && k !== 'tipp') probleme.push(pfad + '.' + k + ': nur label/tipp');
-      if (['richtig', 'pruefen', 'typ', 'sel', 'muster'].includes(k)) probleme.push(pfad + '.' + k + ': Prüflogik in der Übersetzung');
+      if (['richtig', 'pruefen', 'typ', 'sel', 'muster'].includes(k) && !(k === 'muster' && /quiz\[\d+\]$/.test(pfad))) probleme.push(pfad + '.' + k + ': Prüflogik in der Übersetzung');
       vergleiche(d[k], e[k], pfad + '.' + k);
     }
   };
@@ -222,4 +222,26 @@ test('übersetzte Lektionen: gleiche Form wie das Original, Code mit gleich viel
     vergleiche(d, Object.assign({}, u, { en: undefined, titel: undefined, ziel: undefined }), id);
   }
   assert.deepEqual(probleme, []);
+});
+
+test('übersetzte Lektionen: auf Englisch bleibt kein deutscher Fließtext übrig', () => {
+  const deutsch = /\b(und|der|die|das|nicht|mit|für|ist|eine|einen|wird|auf|zum|zur|du|dein|deine|sind|oder|wenn)\b/;
+  const funde = [];
+  const pruefe = (o, pfad) => {
+    if (typeof o === 'string') {
+      if (/(^|\.)(code|html|css|js|start|loesung)(\.|$)/.test(pfad)) return;   // Code bleibt Code
+      const text = o.replace(/`[^`]*`/g, '').replace(/[„“"][^„“"”]*[“"”]/g, '');   // Code-Stellen und zitierte Originaltexte ausnehmen
+      if (deutsch.test(text)) funde.push(pfad + ': ' + o.slice(0, 80));
+      return;
+    }
+    if (Array.isArray(o)) o.forEach((x, i) => pruefe(x, pfad + '[' + i + ']'));
+    else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (!['checks_', '_de', 'pruefen', 'muster_'].includes(k)) pruefe(v, pfad + '.' + k);
+  };
+  aufEnglisch(() => {
+    for (const l of CA.inhalt.alle.filter((x) => CA.inhalt.hatEN(x) && x.voll)) {
+      const { warum, bezug, erklaerung, andersErklaert, beispiele, aufgabe, zusatzaufgabe, quiz, abschluss } = l;
+      pruefe({ warum, bezug, erklaerung, andersErklaert, beispiele, aufgabe: Object.assign({}, aufgabe, { checks: aufgabe.checks.map((c) => ({ label: c.label, tipp: c.tipp })) }), zusatzaufgabe, quiz: quiz.map((q) => ({ frage: q.frage, optionen: q.optionen, erklaerung: q.erklaerung, warumFalsch: q.warumFalsch, tipp: q.tipp, art: q.art, muster: q.typ === 'text' ? q.muster : undefined })), abschluss }, l.id);
+    }
+  });
+  assert.deepEqual(funde, []);
 });
