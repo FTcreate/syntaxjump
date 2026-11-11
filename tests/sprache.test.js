@@ -170,7 +170,9 @@ test('englische Inhalte werden nur auf Englisch eingeblendet, Prüfungen bleiben
     assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('l21')), 'geplante Einheit mit englischer Gliederung');
     assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('py01')), 'Python 1–15 sind übersetzt');
     assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('sq01')), 'SQL 1–15 sind übersetzt');
-    assert.ok(!CA.inhalt.hatEN(CA.inhalt.lektion('cp01')), 'volle Lektion ohne Übersetzung zeigt weiter den Hinweis');
+    assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('cp01')), 'C++ 1–15 sind übersetzt');
+    const ohneEN = CA.inhalt.alle.filter((l) => l.voll && !CA.inhalt.hatEN(l)).map((l) => l.id);
+    assert.deepEqual(ohneEN, [], 'jede fertige Lektion hat eine englische Fassung');
   });
   assert.equal(CA.inhalt.lektion('l21').titel, 'Hover-Effekte und Transitions');
 });
@@ -242,7 +244,7 @@ test('übersetzte Lektionen: auf Englisch bleibt kein deutscher Fließtext übri
   aufEnglisch(() => {
     for (const l of CA.inhalt.alle.filter((x) => CA.inhalt.hatEN(x) && x.voll)) {
       const { warum, bezug, erklaerung, andersErklaert, beispiele, aufgabe, zusatzaufgabe, quiz, abschluss } = l;
-      pruefe({ warum, bezug, erklaerung, andersErklaert, beispiele, aufgabe: Object.assign({}, aufgabe, { checks: aufgabe.checks.map((c) => ({ label: c.label, tipp: c.tipp })) }), zusatzaufgabe, quiz: quiz.map((q) => ({ frage: q.frage, optionen: q.optionen, erklaerung: q.erklaerung, warumFalsch: q.warumFalsch, tipp: q.tipp, art: q.art, muster: q.typ === 'text' ? q.muster : undefined })), abschluss }, l.id);
+      pruefe({ warum, bezug, erklaerung, andersErklaert, beispiele, aufgabe: Object.assign({}, CA.inhalt.sprachVariante(aufgabe), { checks: aufgabe.checks.map((c) => ({ label: c.label, tipp: c.tipp })) }), zusatzaufgabe, quiz: quiz.map((q) => ({ frage: q.frage, optionen: q.optionen, erklaerung: q.erklaerung, warumFalsch: q.warumFalsch, tipp: q.tipp, art: q.art, muster: q.typ === 'text' ? q.muster : undefined })), abschluss }, l.id);
     }
   });
   assert.deepEqual(funde, []);
