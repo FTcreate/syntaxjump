@@ -319,7 +319,7 @@
         if (!answer) {
           el.appendChild(h('button', { class: 'btn btn-s', type: 'button', style: 'margin-top:8px', onclick: () => {
             const v = ta.value;
-            const ok = q.pruefen.every((p) => new RegExp(p, 'i').test(v));
+            const ok = CA.inhalt.sprachVariante(q).pruefen.every((p) => new RegExp(p, 'i').test(v));
             record(v, ok ? 1 : 0);
           } }, t('Prüfen')));
         } else {

@@ -13,7 +13,7 @@
     { id: 'cpp', titel: 'C++', lang: 'C++', sprache: 'cpp', praefix: 'C++ ' },
   ];
 
-  const speicher = { phasen: [], lektionen: new Map(), werkstatt: [], projekte: [], datenbanken: [] };
+  const speicher = { phasen: [], lektionen: new Map(), werkstatt: [], projekte: [], datenbanken: [], varianten: new Map() };
 
   CA.daten = {
     phasen(list) { speicher.phasen.push(...list); },
@@ -27,7 +27,20 @@
     werkstatt(list) { speicher.werkstatt.push(...list); },
     projekte(list) { speicher.projekte.push(...list); },
     datenbanken(list) { speicher.datenbanken.push(...list); },
+    // Englische Varianten von Prüfregeln (Teil der Prüflogik, nicht der Übersetzung):
+    //   CA.daten.pruefVarianten({ py07: { stdinEN: '…', checks: { 1: { erwartetEN: '…' } }, quiz: { 4: { pruefenEN: […] } } } })
+    // Die Felder werden einmalig in die deutschen Prüfungen eingetragen; sprachVariante() nutzt sie auf Englisch.
+    pruefVarianten(o) { for (const [id, v] of Object.entries(o)) speicher.varianten.set(id, v); },
   };
+
+  function variantenAnwenden(l) {
+    const v = speicher.varianten.get(l.id);
+    if (!v || l._variantenDa || !l.aufgabe) return;
+    l._variantenDa = true;
+    for (const [k, w] of Object.entries(v)) if (k !== 'checks' && k !== 'quiz') l.aufgabe[k] = w;
+    for (const [i, w] of Object.entries(v.checks || {})) if (l.aufgabe.checks[i]) Object.assign(l.aufgabe.checks[i], w);
+    for (const [i, w] of Object.entries(v.quiz || {})) if (l.quiz && l.quiz[i]) Object.assign(l.quiz[i], w);
+  }
 
   // Englische Fassungen der Inhalte (Dateien in data/en/). Sie werden über die id eingeblendet,
   // die deutschen Daten bleiben unverändert – Prüfungen, Tests und gespeicherte Stände hängen nur an der id.
@@ -61,6 +74,18 @@
   }
   CA.inhalt_mischen = mischen;
 
+  // Sprachvarianten von Prüfregeln: Auf Englisch ersetzen Felder mit „EN" am Ende das deutsche Feld,
+  // z. B. erwartetEN statt erwartet, eingabeEN statt eingabe, musterEN, testEN, pruefenEN, stdinEN.
+  // Die Varianten stehen bewusst direkt neben der deutschen Regel in den Lektionsdaten.
+  function sprachVariante(obj) {
+    if (!obj || typeof obj !== 'object' || !aufEnglisch()) return obj;
+    let r = null;
+    for (const k of Object.keys(obj)) {
+      if (k.length > 2 && k.endsWith('EN') && obj[k] != null) { r = r || Object.assign({}, obj); r[k.slice(0, -2)] = obj[k]; }
+    }
+    return r || obj;
+  }
+
   // Auf Englisch eine Kopie mit den englischen Feldern liefern; _de zeigt auf das deutsche Original
   function lokal(obj, map, key) {
     if (!obj || !aufEnglisch()) return obj;
@@ -90,7 +115,7 @@
     get phasen() { return speicher.phasen.map((p) => lokal(Object.assign(p, { track: p.track || 'web' }), en.phasen, p.nr)); },
     get alle() {
       return [...speicher.lektionen.values()]
-        .map((l) => lokal(Object.assign(l, { voll: istVoll(l), track: l.track || 'web' }), en.lektionen, l.id))
+        .map((l) => { variantenAnwenden(l); return lokal(Object.assign(l, { voll: istVoll(l), track: l.track || 'web' }), en.lektionen, l.id); })
         .sort((a, b) => trackIndex(a.track) - trackIndex(b.track) || a.nr - b.nr);
     },
     get werkstatt() { return speicher.werkstatt.map((f) => lokal(f, en.werkstatt, f.id)); },
@@ -103,6 +128,7 @@
     phase(nr) { return this.phasen.find((p) => p.nr === nr) || null; },
     projekt(id) { return lokal(speicher.projekte.find((p) => p.id === id) || null, en.projekte, id); },
     // Gibt es für diese Einheit schon eine englische Fassung? (Gliederung bzw. – ab Phase 3 – die ganze Lektion mit en: true)
+    sprachVariante,
     hatEN(l) { const u = en.lektionen.get(String(l.id)); return !!u && (!l.voll || !!u.en); },
     track(id) { return TRACKS.find((t) => t.id === (id || 'web')) || TRACKS[0]; },
     // Anzeigenamen: Web-Lektionen heißen "Lektion 3", Python-Lektionen "Python 3", SQL-Lektionen "SQL 3", C++-Lektionen "C++ 3"

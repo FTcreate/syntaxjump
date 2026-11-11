@@ -298,7 +298,8 @@
     };
     const ohneKommentare = String(code || '').replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
     const results = [];
-    for (const c of checks || []) {
+    for (const c0 of checks || []) {
+      const c = CA.inhalt && CA.inhalt.sprachVariante ? CA.inhalt.sprachVariante(c0) : c0;
       let ok = false;
       let detail = null;
       try {

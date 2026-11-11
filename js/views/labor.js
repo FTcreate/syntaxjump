@@ -116,7 +116,7 @@
       key: 'lektion:' + lesson.id,
       tabs: a.dateien || ['html', 'css'],
       start: a.start,
-      stdin: a.stdin,
+      stdin: CA.inhalt.sprachVariante(a).stdin,
       datenbank: lesson.datenbank,
       tall: true,
       beispiele: [{ name: 'Startcode der Aufgabe', files: a.start }],

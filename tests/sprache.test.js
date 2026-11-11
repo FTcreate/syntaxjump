@@ -168,7 +168,8 @@ test('englische Inhalte werden nur auf Englisch eingeblendet, Prüfungen bleiben
     assert.equal(CA.inhalt.werkstatt[0].titel, 'The giant page');
     assert.equal(CA.inhalt.werkstatt[0].code, CA.inhalt.werkstatt[0]._de.code, 'Code bleibt unverändert');
     assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('l21')), 'geplante Einheit mit englischer Gliederung');
-    assert.ok(!CA.inhalt.hatEN(CA.inhalt.lektion('py01')), 'volle Lektion ohne Übersetzung zeigt weiter den Hinweis');
+    assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('py01')), 'Python 1–15 sind übersetzt');
+    assert.ok(!CA.inhalt.hatEN(CA.inhalt.lektion('sq01')), 'volle Lektion ohne Übersetzung zeigt weiter den Hinweis');
   });
   assert.equal(CA.inhalt.lektion('l21').titel, 'Hover-Effekte und Transitions');
 });
@@ -244,4 +245,28 @@ test('übersetzte Lektionen: auf Englisch bleibt kein deutscher Fließtext übri
     }
   });
   assert.deepEqual(funde, []);
+});
+
+test('englische Prüfvarianten (Python) gelten nur auf Englisch', () => {
+  const l = CA.inhalt.lektion('py06');
+  const c = l.aufgabe.checks[1];
+  assert.equal(CA.inhalt.sprachVariante(c).eingabe, '14\nnein', 'Deutsch: deutsche Eingabe');
+  assert.match('Einlass', new RegExp(CA.inhalt.sprachVariante(c).erwartet, 'm'));
+  aufEnglisch(() => {
+    const e = CA.inhalt.sprachVariante(c);
+    assert.equal(e.eingabe, '14\nno');
+    assert.match('Admitted', new RegExp(e.erwartet, 'm'));
+    assert.equal(CA.inhalt.sprachVariante(CA.inhalt.lektion('py09').aufgabe).stdin, 'Earth');
+  });
+});
+
+test('jede englische Python-Variante passt zu einer vorhandenen Prüfung', () => {
+  const fehlt = [];
+  for (const l of CA.inhalt.alle.filter((x) => /^py/.test(x.id) && x.aufgabe)) {
+    l.aufgabe.checks.forEach((c, i) => {
+      for (const k of Object.keys(c)) if (k.endsWith('EN') && !(k.slice(0, -2) in c)) fehlt.push(l.id + ' check ' + i + ' ' + k);
+      for (const k of Object.keys(c)) if (k.endsWith('EN')) { try { if (/^(erwartet|muster)EN$/.test(k)) new RegExp(c[k], 'm'); } catch (e) { fehlt.push(l.id + ' ' + k + ' ' + e.message); } }
+    });
+  }
+  assert.deepEqual(fehlt, []);
 });
