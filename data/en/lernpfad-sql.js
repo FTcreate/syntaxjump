@@ -1,9 +1,4 @@
-/* Englische Fassung des SQL-Lernpfads und der Beispieldatenbank.
-   Tabellen- und Spaltennamen der Datenbank (spiele, kunden, preis …) bleiben deutsch, weil Aufgaben und Prüfungen sie nutzen. */
-CA.datenEN.datenbanken({
-  spieleshop: { titel: 'Game shop', beschreibung: 'A small online shop for video games: games (`spiele`), customers (`kunden`) and their orders (`bestellungen`).' },
-});
-
+/* Englische Fassung des SQL-Lernpfads. Die englische Beispieldatenbank steht in data/en/sql-datenbanken.js. */
 CA.datenEN.lektionen({
   sq01: { titel: 'Databases and your first SELECT', ziel: 'You understand how a **database** is built from tables, rows and columns, and get data out precisely with `SELECT … FROM …`.' },
   sq02: { titel: 'Calculating and renaming columns', ziel: 'You calculate new values right in the query, round them with `ROUND()` and give columns clear names with `AS`.' },

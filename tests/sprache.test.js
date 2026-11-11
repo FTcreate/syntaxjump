@@ -169,7 +169,8 @@ test('englische Inhalte werden nur auf Englisch eingeblendet, Prüfungen bleiben
     assert.equal(CA.inhalt.werkstatt[0].code, CA.inhalt.werkstatt[0]._de.code, 'Code bleibt unverändert');
     assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('l21')), 'geplante Einheit mit englischer Gliederung');
     assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('py01')), 'Python 1–15 sind übersetzt');
-    assert.ok(!CA.inhalt.hatEN(CA.inhalt.lektion('sq01')), 'volle Lektion ohne Übersetzung zeigt weiter den Hinweis');
+    assert.ok(CA.inhalt.hatEN(CA.inhalt.lektion('sq01')), 'SQL 1–15 sind übersetzt');
+    assert.ok(!CA.inhalt.hatEN(CA.inhalt.lektion('cp01')), 'volle Lektion ohne Übersetzung zeigt weiter den Hinweis');
   });
   assert.equal(CA.inhalt.lektion('l21').titel, 'Hover-Effekte und Transitions');
 });
@@ -268,5 +269,38 @@ test('jede englische Python-Variante passt zu einer vorhandenen Prüfung', () =>
       for (const k of Object.keys(c)) if (k.endsWith('EN')) { try { if (/^(erwartet|muster)EN$/.test(k)) new RegExp(c[k], 'm'); } catch (e) { fehlt.push(l.id + ' ' + k + ' ' + e.message); } }
     });
   }
+  assert.deepEqual(fehlt, []);
+});
+
+test('SQL auf Englisch: englische Beispieldatenbank und passende Prüfvarianten', () => {
+  const de = CA.inhalt.datenbank('spieleshop');
+  assert.match(de.sql, /CREATE TABLE spiele/);
+  const c = CA.inhalt.lektion('sq01').aufgabe.checks[3];
+  assert.equal(CA.inhalt.sprachVariante(c).zeilen[0][0], 'Sternenfahrer');
+  aufEnglisch(() => {
+    const en = CA.inhalt.datenbank('spieleshop');
+    assert.match(en.sql, /CREATE TABLE games/);
+    assert.doesNotMatch(en.sql, /spiele|kunden|bestellungen/);
+    assert.equal(en.titel, 'Game shop');
+    const v = CA.inhalt.sprachVariante(c);
+    assert.equal(v.zeilen[0][0], 'Star Voyager');
+    assert.equal(v.zeilen.length, c.zeilen.length, 'gleich viele Soll-Zeilen');
+  });
+});
+
+test('jede SQL-Lektion 1–15 hat auf Englisch nur englische Tabellennamen in Lösung und Prüfungen', () => {
+  const fehlt = [];
+  aufEnglisch(() => {
+    for (let i = 1; i <= 15; i++) {
+      const id = 'sq' + String(i).padStart(2, '0');
+      const l = CA.inhalt.lektion(id);
+      if (/\b(spiele|kunden|bestellungen)\b/.test(l.aufgabe.loesung.sql)) fehlt.push(id + ' Lösung');
+      l.aufgabe.checks.forEach((c0, n) => {
+        const c = CA.inhalt.sprachVariante(c0);
+        if (c.muster && /spiele|kunden|bestellungen|titel|preis|bewertung|stadt|datum|menge/.test(c.muster)) fehlt.push(id + ' check ' + n + ' muster');
+        if (c.spalten && c.spalten.some((s) => /titel|preis|bewertung|stadt|datum|menge|anzahl/.test(s))) fehlt.push(id + ' check ' + n + ' spalten');
+      });
+    }
+  });
   assert.deepEqual(fehlt, []);
 });
