@@ -9,6 +9,9 @@
   CA.spracheEN = {
     // ── Rahmen, Kopfzeile, Meldungen ─────────────────────────────────
     'Vom ersten Tag zur eigenen App': 'From day one to your own app',
+    'Impressum': 'Legal notice',
+    'Datenschutz': 'Privacy',
+    'Ein Projekt von': 'A project by',
     'Dein Browser erlaubt hier keine dauerhafte Speicherung (localStorage blockiert). Fortschritt geht beim Schließen verloren – exportiere ihn in den Einstellungen.': 'Your browser does not allow permanent storage here (localStorage is blocked). Your progress will be lost when you close the page – export it in the settings.',
     'Neues Level: {nr} – {name}': 'New level: {nr} – {name}',
     'Erfolg freigeschaltet: {titel}': 'Achievement unlocked: {titel}',

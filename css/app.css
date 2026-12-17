@@ -116,6 +116,9 @@ code, pre, textarea, .code-pre, .editor, .quiz-opt code, .kbd { font-variant-lig
 .nav .nav-sep { height: 1px; background: var(--line); margin: 8px 6px; }
 .side-level { padding: 14px 18px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--text-2); }
 .side-level .lvl-name { color: var(--text); font-weight: 600; }
+.side-recht { margin-top: 12px; font-size: 11px; line-height: 1.6; color: var(--text-3); }
+.side-recht a { color: var(--text-3); text-decoration: none; }
+.side-recht a:hover { color: var(--text); text-decoration: underline; }
 
 .topbar {
   display: flex; align-items: center; gap: 12px;

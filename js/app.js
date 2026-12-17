@@ -124,6 +124,14 @@
     side.appendChild(h('div', null, h('span', { class: 'lvl-name' }, 'Level ' + lv.level.nr + ' · ' + t(lv.level.name))));
     side.appendChild(h('div', { style: 'margin:8px 0 4px' }, CA.ui.bar(lv.progress, true)));
     side.appendChild(h('div', { class: 'tiny' }, lv.next ? t('{n} XP bis „{name}"', { n: lv.next.ab - xp, name: t(lv.next.name) }) : t('Höchstes Level erreicht')));
+    // Rechtliches (Impressum, Datenschutz) – Seiten von Itermo Solutions, öffnen in neuem Tab
+    const m = CA.marke;
+    if (m.impressum) {
+      const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+      side.appendChild(h('div', { class: 'side-recht' },
+        link(m.impressum, t('Impressum')), ' · ', link(m.datenschutz, t('Datenschutz')), h('br'),
+        t('Ein Projekt von'), ' ', link(m.anbieterUrl, m.anbieter)));
+    }
 
     // Sprachknopf: zeigt die Sprache, zu der man wechseln kann
     const knopf = document.getElementById('sprachBtn');

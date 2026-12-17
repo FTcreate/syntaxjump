@@ -7,7 +7,7 @@
 **Programmieren lernen, Schritt für Schritt – direkt im Browser.**<br>
 HTML, CSS, JavaScript, Python, SQL und C++. Ohne Installation, ohne Konto, ohne Werbung.
 
-### [▶ Jetzt im Browser ausprobieren](https://ftcreate.github.io/syntaxjump/)
+### [▶ Jetzt im Browser ausprobieren](https://syntaxjump.itermo-solutions.de/)
 
 [Feedback geben](https://github.com/FTcreate/syntaxjump/issues/new?template=feedback.yml) · [Fehler melden](https://github.com/FTcreate/syntaxjump/issues/new?template=fehler.yml) · [Idee vorschlagen](https://github.com/FTcreate/syntaxjump/issues/new?template=idee.yml)
 
@@ -65,7 +65,7 @@ Insgesamt **65 vollständig ausgearbeitete Lektionen** mit über 300 Quizfragen 
 
 ## Ausprobieren
 
-**Online:** [ftcreate.github.io/syntaxjump](https://ftcreate.github.io/syntaxjump/) öffnen – fertig.
+**Online:** [syntaxjump.itermo-solutions.de](https://syntaxjump.itermo-solutions.de/) öffnen – fertig.
 
 **Auf dem eigenen Rechner:** Repository herunterladen (grüner Knopf „Code" → „Download ZIP"), entpacken und `index.html` im Browser öffnen. Unter Windows geht auch ein Doppelklick auf `App starten.bat`.
 
@@ -102,4 +102,4 @@ Technische Hinweise zum Aufbau, zu den Tests und zum Ergänzen von Lektionen ste
 
 ---
 
-<sub>**In English:** SyntaxJump is a free, German-language learning app for HTML, CSS, JavaScript, Python, SQL and C++ that runs entirely in your browser – including a real Python interpreter, SQLite and a Clang C++ compiler compiled to WebAssembly. [Try it online](https://ftcreate.github.io/syntaxjump/). Feedback is very welcome via [issues](https://github.com/FTcreate/syntaxjump/issues). All rights reserved.</sub>
+<sub>**In English:** SyntaxJump is a free, German-language learning app for HTML, CSS, JavaScript, Python, SQL and C++ that runs entirely in your browser – including a real Python interpreter, SQLite and a Clang C++ compiler compiled to WebAssembly. [Try it online](https://syntaxjump.itermo-solutions.de/). Feedback is very welcome via [issues](https://github.com/FTcreate/syntaxjump/issues). All rights reserved.</sub>

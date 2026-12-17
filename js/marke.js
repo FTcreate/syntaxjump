@@ -10,5 +10,10 @@
     claim: 'Vom ersten Tag zur eigenen App',            // kurzer Untertitel
     logo: 'bilder/logo.svg',                            // Logo-Datei (relativ zu index.html); auch Tab-Symbol in index.html
     dateiname: 'syntaxjump',                            // Anfang des Dateinamens beim Fortschritts-Export
+    // Rechtliches: Impressum und Datenschutzerklärung liegen auf der Website von Itermo Solutions
+    anbieter: 'Itermo Solutions',
+    anbieterUrl: 'https://itermo-solutions.de',
+    impressum: 'https://itermo-solutions.de/impressum',
+    datenschutz: 'https://itermo-solutions.de/datenschutz#syntaxjump',
   };
 })();
