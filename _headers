@@ -1,0 +1,9 @@
+# Sicherheits-Header für alle Seiten (Cloudflare liest diese Datei).
+# Keine eigene Content-Security-Policy auf Seitenebene: Die App lädt Python, SQL und C++ bei Bedarf von
+# cdn.jsdelivr.net und baut die Vorschau in abgeschotteten iframes (js/sandbox.js setzt dort eine eigene, strenge CSP).
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()

@@ -1,0 +1,12 @@
+# Nicht mit hochladen (Entwicklung, Tests, Konfiguration)
+.git
+.github
+.wrangler
+.gitignore
+.assetsignore
+node_modules
+tests
+package.json
+package-lock.json
+wrangler.jsonc
+App starten.bat
