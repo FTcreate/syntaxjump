@@ -94,7 +94,7 @@ Als Nächstes kommen weitere Lektionen in allen vier Bereichen – in C++ etwa Z
 
 Copyright (c) 2026 Marcel Frohmader. **Alle Rechte vorbehalten.**
 
-Du darfst SyntaxJump **kostenlos benutzen und damit lernen** und den Quellcode hier ansehen. Kopieren, Verändern, Veröffentlichen oder Weitergeben – ganz oder in Teilen – ist nur mit schriftlicher Zustimmung erlaubt. Details in [LICENSE](LICENSE). Du hast eine Idee für eine Zusammenarbeit, etwa für eine Schule oder einen Verein? Schreib uns über ein [Issue](https://github.com/FTcreate/syntaxjump/issues/new?template=idee.yml).
+Du darfst SyntaxJump **kostenlos benutzen und damit lernen** und den Quellcode hier ansehen. Kopieren, Verändern, Veröffentlichen oder Weitergeben – ganz oder in Teilen – ist nur mit schriftlicher Zustimmung erlaubt. Die Nutzung für Text- und Data-Mining und KI-Training ist ausdrücklich vorbehalten (§ 44b UrhG). Details in [LICENSE](LICENSE). Du hast eine Idee für eine Zusammenarbeit, etwa für eine Schule oder einen Verein? Schreib uns über ein [Issue](https://github.com/FTcreate/syntaxjump/issues/new?template=idee.yml).
 
 Für die Programmiersprachen im Browser nutzt SyntaxJump freie Software, die beim Start von cdn.jsdelivr.net geladen wird und nicht zu diesem Repository gehört: Pyodide (MPL 2.0), sql.js (MIT) und @yowasp/clang (Paket: ISC; der enthaltene Compiler LLVM/Clang: Apache 2.0 mit LLVM-Ausnahme). Danke an alle, die daran mitarbeiten!
 
