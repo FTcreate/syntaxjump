@@ -1,0 +1,42 @@
+# Veröffentlicht SyntaxJump bei jedem Push auf main automatisch auf syntaxjump.itermo-solutions.de (Cloudflare).
+# Vorher laufen die Tests; schlagen sie fehl, wird nichts veröffentlicht.
+# Braucht im Repo (Settings → Secrets and variables → Actions):
+#   - Secret   CLOUDFLARE_API_TOKEN  (Cloudflare-Token mit Vorlage „Edit Cloudflare Workers“)
+#   - Variable CLOUDFLARE_ACCOUNT_ID
+# Fehlt das Token, laufen nur die Tests.
+
+name: Veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: veroeffentlichen
+  cancel-in-progress: false
+
+jobs:
+  pruefen-und-veroeffentlichen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: npm test
+      - name: Zu Cloudflare hochladen
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Kein CLOUDFLARE_API_TOKEN hinterlegt – nur getestet, nicht veröffentlicht."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy

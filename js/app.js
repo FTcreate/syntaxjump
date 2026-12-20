@@ -132,6 +132,7 @@
         link(m.impressum, t('Impressum')), ' · ', link(m.datenschutz, t('Datenschutz')), h('br'),
         t('Ein Projekt von'), ' ', link(m.anbieterUrl, m.anbieter)));
     }
+    side.appendChild(h('div', { class: 'side-recht' }, '© 2026 ' + (m.anbieter || 'Marcel Frohmader') + ' · ' + t('Alle Rechte vorbehalten')));
 
     // Sprachknopf: zeigt die Sprache, zu der man wechseln kann
     const knopf = document.getElementById('sprachBtn');
