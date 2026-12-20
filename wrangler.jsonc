@@ -1,0 +1,16 @@
+// Cloudflare-Konfiguration für syntaxjump.itermo-solutions.de (Worker mit statischen Dateien, kostenloser Tarif).
+// SyntaxJump ist eine reine statische Seite: kein Build-Schritt, veröffentlicht wird dieser Ordner.
+// Hochladen: npx wrangler deploy   (Dateien, die nicht online gehören, stehen in .assetsignore)
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "syntaxjump",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "routes": [{ "pattern": "syntaxjump.itermo-solutions.de", "custom_domain": true }],
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
