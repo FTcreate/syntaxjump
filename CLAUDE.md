@@ -79,7 +79,7 @@ Kostenlose Lern-App für Programmieranfänger, vor allem junge Menschen: HTML/CS
 
 ## Aktueller Stand
 
-- Die Live-Seite entspricht dem Commit `f804bbf` vom 20.12.2026 (am 28.12. an sieben Dateien stichprobenartig verglichen).
+- Die Live-Seite entspricht dem Commit `9bbc149` vom 20.12.2026 (am 28.12. an sieben Dateien stichprobenartig verglichen).
 - 147 von 147 Node-Tests bestehen. Der Browser-Selbsttest hat laut Doku 267 Tests und wurde am 28.12. nicht ausgeführt.
 
 | Bereich | Fertig | Geplant |
